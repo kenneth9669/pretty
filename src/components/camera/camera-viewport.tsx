@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { renderLiveCameraFrame } from "@/lib/effects/live-camera-renderer";
 import {
+  CAMERA_EFFECT_DEFINITIONS,
   getCameraEffectDefinition,
   sanitizeEffectIntensity,
 } from "@/lib/effects/pixel-effects";
@@ -14,19 +15,6 @@ import type {
   SessionPhase,
 } from "@/types/photo-booth";
 import type { FilterPresetId } from "@/types/photo-edit";
-
-const QUICK_EFFECT_IDS: readonly CameraEffectId[] = [
-  "none",
-  "fisheye",
-  "bulge",
-  "mirror-quad",
-  "vhs",
-  "rgb-split",
-  "glitch",
-  "pixelate",
-  "duotone",
-  "thermal",
-];
 
 export interface CameraViewportProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -100,6 +88,8 @@ export function CameraViewport({
   const trailBufferRef = useRef<HTMLCanvasElement | null>(null);
   const filterStripRef = useRef<HTMLDivElement | null>(null);
   const filterButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const effectStripRef = useRef<HTMLDivElement | null>(null);
+  const effectButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Keep selected filter centered/visible inside the horizontal carousel
   useEffect(() => {
@@ -112,6 +102,18 @@ export function CameraViewport({
       });
     }
   }, [filterPreset]);
+
+  // Keep selected live FX centered/visible inside the horizontal FX carousel
+  useEffect(() => {
+    const btn = effectButtonRefs.current[effectId];
+    if (btn && typeof btn.scrollIntoView === "function") {
+      btn.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
+  }, [effectId]);
 
   useEffect(() => {
     if (!showVideo || !hasLiveFx) {
@@ -545,38 +547,82 @@ export function CameraViewport({
             </button>
           </div>
 
-          {/* Quick Effects Strip + Inline Intensity */}
+          {/* All Live Effects Strip + Inline Intensity */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 touch-pan-x">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9c7b87]">
                 Live FX
               </span>
-              {QUICK_EFFECT_IDS.map((id) => {
-                const def = getCameraEffectDefinition(id);
-                const selected = effectId === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => onSelectEffect(id)}
-                    className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                      selected
-                        ? "border-[#29252d] bg-[#b9d8ff] font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
-                        : "border-[#29252d]/20 bg-white text-[#29252d]/80 hover:border-[#29252d]/50"
-                    }`}
-                  >
-                    {def.name}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                aria-label="Scroll live effects left"
+                onClick={() => {
+                  effectStripRef.current?.scrollBy({
+                    left: -200,
+                    behavior: "smooth",
+                  });
+                }}
+                className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#eed8e1] bg-white text-xs font-semibold text-[#755762] transition hover:bg-[#fceaf1] sm:inline-flex"
+              >
+                ‹
+              </button>
+              <div
+                ref={effectStripRef}
+                role="listbox"
+                aria-label="All live camera effects"
+                onWheel={(e) => {
+                  const el = effectStripRef.current;
+                  if (!el) return;
+                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    el.scrollLeft += e.deltaY;
+                  }
+                }}
+                className="flex min-w-0 flex-1 snap-x snap-mandatory items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 touch-pan-x"
+              >
+                {CAMERA_EFFECT_DEFINITIONS.map((def) => {
+                  const selected = effectId === def.id;
+                  return (
+                    <button
+                      key={def.id}
+                      ref={(el) => {
+                        effectButtonRefs.current[def.id] = el;
+                      }}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => onSelectEffect(def.id)}
+                      title={def.description}
+                      className={`shrink-0 snap-center rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                        selected
+                          ? "border-[#29252d] bg-[#b9d8ff] font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
+                          : "border-[#29252d]/20 bg-white text-[#29252d]/80 hover:border-[#29252d]/50"
+                      }`}
+                    >
+                      {def.name}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                aria-label="Scroll live effects right"
+                onClick={() => {
+                  effectStripRef.current?.scrollBy({
+                    left: 200,
+                    behavior: "smooth",
+                  });
+                }}
+                className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#eed8e1] bg-white text-xs font-semibold text-[#755762] transition hover:bg-[#fceaf1] sm:inline-flex"
+              >
+                ›
+              </button>
               {onOpenAllFiltersAndFx ? (
                 <button
                   type="button"
                   onClick={onOpenAllFiltersAndFx}
                   className="shrink-0 rounded-full border border-[#e3c3d0] bg-[#fff5f8] px-2.5 py-1 text-[11px] font-semibold text-[#8c4b64] hover:bg-[#fceaf1]"
                 >
-                  All FX…
+                  FX Panel…
                 </button>
               ) : null}
             </div>
