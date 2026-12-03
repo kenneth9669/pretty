@@ -17,7 +17,6 @@ import { RandomizerPanel } from "@/components/randomizer/randomizer-panel";
 import { StickerStudioPanel } from "@/components/stickers/sticker-studio-panel";
 import { TextStudioPanel } from "@/components/text/text-studio-panel";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
-import { downloadCurrentPhotoStrip } from "@/lib/export/instant-download";
 import { useGroupStore } from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import {
@@ -150,7 +149,6 @@ export default function LayoutEditorPage() {
     errorMessage: draftErrorMessage,
   } = useDraftStore();
   const groupState = useGroupStore();
-  const [instantDownloading, setInstantDownloading] = useState(false);
 
   const [activeTab, setActiveTab] = useState<EditorPanelTab>("templates");
   const [selectedEditPhotoId, setSelectedEditPhotoId] = useState<string | null>(
@@ -864,22 +862,6 @@ export default function LayoutEditorPage() {
                         ? "Save"
                         : "Save"}
                   </button>
-                  <button
-                    type="button"
-                    disabled={instantDownloading}
-                    onClick={async () => {
-                      setInstantDownloading(true);
-                      try {
-                        await downloadCurrentPhotoStrip(resolvedSlotPhotos);
-                      } finally {
-                        setInstantDownloading(false);
-                      }
-                    }}
-                    title="Download PNG photo strip immediately"
-                    className="rounded-full border border-[#29252d] bg-[#c9e8c5] px-3 py-1.5 text-xs font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d] transition hover:-translate-y-0.5 disabled:opacity-50"
-                  >
-                    {instantDownloading ? "…" : "↓ Download"}
-                  </button>
                   <Link
                     href="/export"
                     onClick={() => {
@@ -1187,25 +1169,17 @@ export default function LayoutEditorPage() {
           </button>
           <button
             type="button"
-            disabled={instantDownloading}
-            onClick={async () => {
-              setInstantDownloading(true);
-              try {
-                await downloadCurrentPhotoStrip(resolvedSlotPhotos);
-              } finally {
-                setInstantDownloading(false);
-              }
-            }}
-            className="min-h-10 flex-1 rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-3 py-2 text-xs font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
+            onClick={() => surpriseMe(availablePhotos)}
+            className="min-h-10 rounded-full border border-[#29252d]/25 bg-white px-3.5 py-2 text-xs font-bold text-[#29252d]"
           >
-            {instantDownloading ? "Exporting…" : "↓ Download"}
+            ✨ Surprise
           </button>
           <Link
             href="/export"
             onClick={() => {
               void flushAutoDraftNow();
             }}
-            className="pretty-btn-primary inline-flex min-h-10 items-center justify-center rounded-full px-4 py-2 text-xs font-bold"
+            className="pretty-btn-primary inline-flex min-h-10 flex-1 items-center justify-center rounded-full px-4 py-2 text-xs font-bold"
           >
             Export →
           </Link>

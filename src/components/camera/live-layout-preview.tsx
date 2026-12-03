@@ -169,14 +169,14 @@ export function LiveLayoutPreview({
         />
       </div>
 
-      {/* Subtle shortcut to full frame customizer when not actively capturing */}
+      {/* Prominent shortcut to Studio Editor when not actively capturing */}
       {!isAutoCapturing && availablePhotos.length > 0 && (
-        <div className="mt-3.5 flex items-center justify-end">
+        <div className="mt-4 flex items-center justify-end">
           <Link
             href="/editor"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e7c3d2] bg-[#fff7fa] px-4 py-1.5 text-xs font-medium text-[#7b5060] transition hover:bg-[#fceaf1]"
+            className="pretty-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-bold tracking-wide transition sm:w-auto"
           >
-            <span>Customize spacing, borders &amp; colors</span>
+            <span>Edit &amp; Export</span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>

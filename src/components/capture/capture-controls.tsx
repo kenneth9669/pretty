@@ -332,9 +332,9 @@ export function CaptureControls({
             </button>
             <Link
               href="/editor"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#d994ad] px-6 py-2.5 text-xs font-semibold tracking-wide text-white shadow-md shadow-[#e8c4d1]/60 transition hover:-translate-y-0.5 hover:bg-[#c77d99]"
+              className="pretty-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-bold tracking-wide transition"
             >
-              <span>Choose Layout</span>
+              <span>Edit &amp; Export</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>

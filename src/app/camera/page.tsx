@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioBrandMark } from "@/components/ui/studio-doodles";
 import { CameraEffectsPanel } from "@/components/camera/camera-effects-panel";
@@ -9,7 +10,6 @@ import { CameraViewport } from "@/components/camera/camera-viewport";
 import { LiveLayoutPreview } from "@/components/camera/live-layout-preview";
 import { CaptureControls } from "@/components/capture/capture-controls";
 import { CaptureSettingsPanel } from "@/components/capture/capture-settings-panel";
-import { CompletedCollection } from "@/components/capture/completed-collection";
 import { PhotoThumbnails } from "@/components/capture/photo-thumbnails";
 import { GroupBoothPanel } from "@/components/group/group-booth-panel";
 import { LayoutSelector } from "@/components/layouts/layout-selector";
@@ -17,7 +17,6 @@ import { TemplateSelector } from "@/components/layouts/template-selector";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
 import { useCamera } from "@/hooks/use-camera";
 import { useCapture } from "@/hooks/use-capture";
-import { downloadCurrentPhotoStrip } from "@/lib/export/instant-download";
 import {
   getActiveTurnParticipant,
   startGroupSession,
@@ -85,7 +84,6 @@ export default function CameraPage() {
   });
   const cameraEffects = useCameraEffects();
   const groupState = useGroupStore();
-  const [dockDownloading, setDockDownloading] = useState(false);
   const { activeThemeId, revertSnapshot: themeRevertSnapshot } =
     useThemeStore();
   const { history: randomizerHistory, lastDirection: randomizerLastDirection } =
@@ -105,6 +103,16 @@ export default function CameraPage() {
     isCameraReady,
     isMirrored: camera.isMirrored,
   });
+
+  const router = useRouter();
+  const prevPhaseRef = useRef(capture.phase);
+
+  useEffect(() => {
+    if (prevPhaseRef.current !== "completed" && capture.phase === "completed") {
+      router.push("/editor");
+    }
+    prevPhaseRef.current = capture.phase;
+  }, [capture.phase, router]);
 
   const { customization, slotPhotoIds, freeformSlots } =
     useLayoutSessionStore();
@@ -247,18 +255,6 @@ export default function CameraPage() {
 
       {/* Main Booth Workspace */}
       <div className="pretty-page-shell relative z-10 space-y-5">
-        {/* Completed collection showcase — immediately visible at top without scrolling */}
-        {capture.phase === "completed" && (
-          <CompletedCollection
-            slots={capture.slots}
-            resolvedSlotPhotos={resolvedSlotPhotos}
-            isCameraReady={isCameraReady}
-            onRetakePhoto={capture.retakePhoto}
-            onRestartSession={capture.restartSession}
-            onResetSession={capture.resetSession}
-          />
-        )}
-
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
           {/* 1. Webcam Preview & Essential Session Controls (Left top on desktop, First on mobile) */}
           <div className="min-w-0 space-y-3 lg:col-span-8">
@@ -400,7 +396,6 @@ export default function CameraPage() {
             {showThumbnailsStrip && (
               <PhotoThumbnails
                 slots={capture.slots}
-                resolvedSlotPhotos={resolvedSlotPhotos}
                 phase={capture.phase}
                 targetSlotIndex={capture.targetSlotIndex}
                 retakeSlotIndex={capture.retakeSlotIndex}
@@ -627,36 +622,6 @@ export default function CameraPage() {
           )}
         </div>
       </div>
-
-      {/* Mobile Sticky Dock after Session Completion: Download & Edit immediately reachable */}
-      {capture.phase === "completed" ? (
-        <div
-          aria-label="Completed session mobile actions"
-          className="pretty-mobile-dock"
-        >
-          <button
-            type="button"
-            disabled={dockDownloading}
-            onClick={async () => {
-              setDockDownloading(true);
-              try {
-                await downloadCurrentPhotoStrip(resolvedSlotPhotos);
-              } finally {
-                setDockDownloading(false);
-              }
-            }}
-            className="min-h-11 flex-1 rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-3 py-2 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d] disabled:opacity-50"
-          >
-            {dockDownloading ? "Exporting…" : "↓ Download Strip"}
-          </button>
-          <Link
-            href="/editor"
-            className="pretty-btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-bold"
-          >
-            Edit Strip →
-          </Link>
-        </div>
-      ) : null}
     </main>
   );
 }
