@@ -17,6 +17,7 @@ import { TemplateSelector } from "@/components/layouts/template-selector";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
 import { useCamera } from "@/hooks/use-camera";
 import { useCapture } from "@/hooks/use-capture";
+import { downloadCurrentPhotoStrip } from "@/lib/export/instant-download";
 import {
   getActiveTurnParticipant,
   startGroupSession,
@@ -84,6 +85,7 @@ export default function CameraPage() {
   });
   const cameraEffects = useCameraEffects();
   const groupState = useGroupStore();
+  const [dockDownloading, setDockDownloading] = useState(false);
   const { activeThemeId, revertSnapshot: themeRevertSnapshot } =
     useThemeStore();
   const { history: randomizerHistory, lastDirection: randomizerLastDirection } =
@@ -206,7 +208,7 @@ export default function CameraPage() {
       />
 
       {/* Top navigation */}
-      <header className="relative z-10 mx-auto flex max-w-[1600px] items-center justify-between px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
+      <header className="pretty-page-header relative z-10">
         <Link href="/" className="transition hover:opacity-85">
           <StudioBrandMark />
         </Link>
@@ -244,10 +246,22 @@ export default function CameraPage() {
       </header>
 
       {/* Main Booth Workspace */}
-      <div className="relative z-10 mx-auto max-w-[1600px] space-y-6 px-2.5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-1 sm:px-5 lg:px-6">
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5">
+      <div className="pretty-page-shell relative z-10 space-y-5">
+        {/* Completed collection showcase — immediately visible at top without scrolling */}
+        {capture.phase === "completed" && (
+          <CompletedCollection
+            slots={capture.slots}
+            resolvedSlotPhotos={resolvedSlotPhotos}
+            isCameraReady={isCameraReady}
+            onRetakePhoto={capture.retakePhoto}
+            onRestartSession={capture.restartSession}
+            onResetSession={capture.resetSession}
+          />
+        )}
+
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
           {/* 1. Webcam Preview & Essential Session Controls (Left top on desktop, First on mobile) */}
-          <div className="space-y-3 lg:col-span-8">
+          <div className="min-w-0 space-y-3 lg:col-span-8">
             <CameraToolbar
               status={camera.status}
               devices={camera.devices}
@@ -612,19 +626,37 @@ export default function CameraPage() {
             </div>
           )}
         </div>
-
-        {/* Completed collection showcase */}
-        {capture.phase === "completed" && (
-          <CompletedCollection
-            slots={capture.slots}
-            resolvedSlotPhotos={resolvedSlotPhotos}
-            isCameraReady={isCameraReady}
-            onRetakePhoto={capture.retakePhoto}
-            onRestartSession={capture.restartSession}
-            onResetSession={capture.resetSession}
-          />
-        )}
       </div>
+
+      {/* Mobile Sticky Dock after Session Completion: Download & Edit immediately reachable */}
+      {capture.phase === "completed" ? (
+        <div
+          aria-label="Completed session mobile actions"
+          className="pretty-mobile-dock"
+        >
+          <button
+            type="button"
+            disabled={dockDownloading}
+            onClick={async () => {
+              setDockDownloading(true);
+              try {
+                await downloadCurrentPhotoStrip(resolvedSlotPhotos);
+              } finally {
+                setDockDownloading(false);
+              }
+            }}
+            className="min-h-11 flex-1 rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-3 py-2 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d] disabled:opacity-50"
+          >
+            {dockDownloading ? "Exporting…" : "↓ Download Strip"}
+          </button>
+          <Link
+            href="/editor"
+            className="pretty-btn-primary inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-bold"
+          >
+            Edit Strip →
+          </Link>
+        </div>
+      ) : null}
     </main>
   );
 }

@@ -17,6 +17,7 @@ import { RandomizerPanel } from "@/components/randomizer/randomizer-panel";
 import { StickerStudioPanel } from "@/components/stickers/sticker-studio-panel";
 import { TextStudioPanel } from "@/components/text/text-studio-panel";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
+import { downloadCurrentPhotoStrip } from "@/lib/export/instant-download";
 import { useGroupStore } from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import {
@@ -149,6 +150,7 @@ export default function LayoutEditorPage() {
     errorMessage: draftErrorMessage,
   } = useDraftStore();
   const groupState = useGroupStore();
+  const [instantDownloading, setInstantDownloading] = useState(false);
 
   const [activeTab, setActiveTab] = useState<EditorPanelTab>("templates");
   const [selectedEditPhotoId, setSelectedEditPhotoId] = useState<string | null>(
@@ -486,7 +488,7 @@ export default function LayoutEditorPage() {
       />
 
       {/* Top Navigation */}
-      <header className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8 md:px-12">
+      <header className="pretty-page-header relative z-10">
         <div className="flex items-center gap-4">
           <Link href="/" className="transition hover:opacity-85">
             <StudioBrandMark />
@@ -592,7 +594,7 @@ export default function LayoutEditorPage() {
       </header>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-2 sm:px-8 md:px-12">
+      <div className="pretty-page-shell relative z-10">
         {availablePhotos.length === 0 ? (
           /* Graceful Empty / Expired Session State */
           <section
@@ -844,7 +846,7 @@ export default function LayoutEditorPage() {
                   ) : null}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     disabled={draftStatus === "saving"}
@@ -854,7 +856,7 @@ export default function LayoutEditorPage() {
                       });
                     }}
                     title="Save creation locally in browser storage"
-                    className="rounded-full border border-[#d994ad] bg-white px-3 py-1.5 text-xs font-semibold text-[#8c4b64] transition hover:bg-[#fff2f6] disabled:opacity-50"
+                    className="rounded-full border border-[#29252d]/30 bg-white px-3 py-1.5 text-xs font-bold text-[#29252d] transition hover:bg-[#fff09a]/55 disabled:opacity-50"
                   >
                     {draftStatus === "saving"
                       ? "Saving…"
@@ -862,12 +864,28 @@ export default function LayoutEditorPage() {
                         ? "Save"
                         : "Save"}
                   </button>
+                  <button
+                    type="button"
+                    disabled={instantDownloading}
+                    onClick={async () => {
+                      setInstantDownloading(true);
+                      try {
+                        await downloadCurrentPhotoStrip(resolvedSlotPhotos);
+                      } finally {
+                        setInstantDownloading(false);
+                      }
+                    }}
+                    title="Download PNG photo strip immediately"
+                    className="rounded-full border border-[#29252d] bg-[#c9e8c5] px-3 py-1.5 text-xs font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d] transition hover:-translate-y-0.5 disabled:opacity-50"
+                  >
+                    {instantDownloading ? "…" : "↓ Download"}
+                  </button>
                   <Link
                     href="/export"
                     onClick={() => {
                       void flushAutoDraftNow();
                     }}
-                    className="rounded-full bg-[#d994ad] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#c77d99]"
+                    className="pretty-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold"
                   >
                     Export →
                   </Link>
@@ -1153,7 +1171,7 @@ export default function LayoutEditorPage() {
       {availablePhotos.length > 0 ? (
         <div
           aria-label="Mobile quick actions"
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-[#eed5df] bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:hidden"
+          className="pretty-mobile-dock"
         >
           <button
             type="button"
@@ -1163,23 +1181,31 @@ export default function LayoutEditorPage() {
                 saveAsCopy: false,
               });
             }}
-            className="min-h-10 flex-1 rounded-full border border-[#d994ad] bg-[#fff5f8] px-3 py-2 text-xs font-semibold text-[#8c4b64]"
+            className="min-h-10 rounded-full border border-[#29252d]/30 bg-white px-3.5 py-2 text-xs font-bold text-[#29252d]"
           >
             {draftStatus === "saving" ? "Saving…" : "Save"}
           </button>
           <button
             type="button"
-            onClick={() => surpriseMe(availablePhotos)}
-            className="min-h-10 rounded-full border border-[#edd0dc] bg-white px-3.5 py-2 text-xs font-semibold text-[#755762]"
+            disabled={instantDownloading}
+            onClick={async () => {
+              setInstantDownloading(true);
+              try {
+                await downloadCurrentPhotoStrip(resolvedSlotPhotos);
+              } finally {
+                setInstantDownloading(false);
+              }
+            }}
+            className="min-h-10 flex-1 rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-3 py-2 text-xs font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
           >
-            ✨ Surprise
+            {instantDownloading ? "Exporting…" : "↓ Download"}
           </button>
           <Link
             href="/export"
             onClick={() => {
               void flushAutoDraftNow();
             }}
-            className="inline-flex min-h-10 flex-1 items-center justify-center rounded-full bg-[#d994ad] px-3 py-2 text-xs font-semibold text-white"
+            className="pretty-btn-primary inline-flex min-h-10 items-center justify-center rounded-full px-4 py-2 text-xs font-bold"
           >
             Export →
           </Link>

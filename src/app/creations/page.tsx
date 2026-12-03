@@ -189,7 +189,7 @@ export default function CreationsGalleryPage() {
       />
 
       {/* Top Navigation */}
-      <header className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
+      <header className="pretty-page-header relative z-10">
         <div className="flex items-center gap-4">
           <Link href="/" className="transition hover:opacity-85">
             <StudioBrandMark />
@@ -215,7 +215,7 @@ export default function CreationsGalleryPage() {
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto max-w-6xl space-y-6 px-5 pb-14 sm:px-8">
+      <div className="pretty-page-shell relative z-10 space-y-6">
         {/* Title & Privacy Notice */}
         <section className="flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-[#f2d6e0] bg-white/85 p-6 shadow-xl shadow-[#e6c5d2]/20 backdrop-blur-sm">
           <div className="space-y-1.5">

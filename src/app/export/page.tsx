@@ -204,7 +204,7 @@ export default function ExportPage() {
         className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f6b8cc] opacity-30 blur-3xl"
       />
 
-      <header className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8 md:px-12">
+      <header className="pretty-page-header relative z-10">
         <div className="flex items-center gap-4">
           <Link href="/" className="transition hover:opacity-85">
             <StudioBrandMark />
@@ -246,7 +246,7 @@ export default function ExportPage() {
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-2 sm:px-8 md:px-12">
+      <div className="pretty-page-shell relative z-10">
         {availablePhotos.length === 0 ? (
           <section
             aria-label="No photos ready for export"

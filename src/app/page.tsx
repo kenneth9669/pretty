@@ -22,7 +22,7 @@ export default function Home() {
       {/* Top Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 md:px-10"
+        className="pretty-page-header relative z-10"
       >
         <div className="flex items-center gap-3">
           <StudioBrandMark />
@@ -48,7 +48,7 @@ export default function Home() {
       </nav>
 
       {/* Hero Creative Scrapbook Studio */}
-      <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center justify-between gap-12 px-6 pb-14 pt-6 md:flex-row md:px-10 md:py-10">
+      <section className="pretty-page-shell relative z-10 flex flex-col items-center justify-between gap-10 pt-4 md:flex-row md:py-10">
         <div className="flex-1 text-center md:text-left">
           <div className="mb-4 flex flex-wrap items-center justify-center gap-2 md:justify-start">
             <StudioStickerTag bg="#fff09a" rotateClass="-rotate-2">

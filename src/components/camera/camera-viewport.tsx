@@ -175,8 +175,8 @@ export function CameraViewport({
       : Math.min(capturedCount + 1, totalCount);
 
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#29252d] bg-white shadow-[5px_5px_0_rgba(41,37,45,0.18)] sm:rounded-[2rem]">
-      <div className="relative h-[clamp(390px,58dvh,600px)] w-full bg-[#f4dfe8] sm:h-[clamp(480px,62dvh,700px)] lg:h-[clamp(460px,68dvh,820px)]">
+    <div className="relative w-full overflow-hidden rounded-[1.5rem] border-2 border-[#29252d] bg-white shadow-[5px_5px_0_rgba(41,37,45,0.18)] sm:rounded-[2rem]">
+      <div className="relative h-[clamp(440px,65dvh,660px)] w-full bg-[#f4dfe8] sm:h-[clamp(540px,66dvh,760px)] lg:h-[clamp(480px,70dvh,840px)]">
         <video
           ref={videoRef}
           autoPlay
@@ -185,7 +185,7 @@ export function CameraViewport({
           onLoadedMetadata={onVideoLoaded}
           onLoadedData={onVideoLoaded}
           onCanPlay={onVideoLoaded}
-          className={`h-full w-full object-cover transition-opacity duration-300 ${
+          className={`block h-full w-full object-cover transition-opacity duration-300 ${
             isMirrored ? "-scale-x-100" : ""
           } ${showVideo && !hasLiveFx ? "opacity-100" : "opacity-0"}`}
         />

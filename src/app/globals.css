@@ -44,6 +44,73 @@ body {
   box-shadow: 0 4px 0 rgba(41, 37, 45, 0.1), 0 12px 28px rgba(41, 37, 45, 0.06);
 }
 
+/* Standardized page layout & spacing tokens */
+.pretty-page-header {
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  width: 100%;
+  max-width: 1440px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .pretty-page-header {
+    padding: 1rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pretty-page-header {
+    padding: 1.125rem 2rem;
+  }
+}
+
+.pretty-page-shell {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding: 0.25rem 1rem max(3.5rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .pretty-page-shell {
+    padding: 0.5rem 1.5rem 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pretty-page-shell {
+    padding: 0.5rem 2rem 4rem;
+  }
+}
+
+.pretty-mobile-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1.5px solid rgba(41, 37, 45, 0.2);
+  background-color: rgba(255, 242, 232, 0.96);
+  padding: 0.625rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 20px rgba(41, 37, 45, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+@media (min-width: 640px) {
+  .pretty-mobile-dock {
+    display: none;
+  }
+}
+
 /* Tactile primary pill button */
 .pretty-btn-primary {
   border: 1.5px solid var(--pretty-ink);
