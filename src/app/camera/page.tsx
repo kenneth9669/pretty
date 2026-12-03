@@ -386,6 +386,7 @@ export default function CameraPage() {
             {showThumbnailsStrip && (
               <PhotoThumbnails
                 slots={capture.slots}
+                resolvedSlotPhotos={resolvedSlotPhotos}
                 phase={capture.phase}
                 targetSlotIndex={capture.targetSlotIndex}
                 retakeSlotIndex={capture.retakeSlotIndex}
@@ -616,6 +617,7 @@ export default function CameraPage() {
         {capture.phase === "completed" && (
           <CompletedCollection
             slots={capture.slots}
+            resolvedSlotPhotos={resolvedSlotPhotos}
             isCameraReady={isCameraReady}
             onRetakePhoto={capture.retakePhoto}
             onRestartSession={capture.restartSession}
