@@ -175,8 +175,8 @@ export function CameraViewport({
       : Math.min(capturedCount + 1, totalCount);
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border-2 border-[#29252d] bg-white shadow-[5px_5px_0_rgba(41,37,45,0.18)]">
-      <div className="relative aspect-[4/3] w-full bg-[#f4dfe8] sm:aspect-[16/10] lg:aspect-[4/3]">
+    <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#29252d] bg-white shadow-[5px_5px_0_rgba(41,37,45,0.18)] sm:rounded-[2rem]">
+      <div className="relative h-[clamp(390px,58dvh,600px)] w-full bg-[#f4dfe8] sm:h-[clamp(480px,62dvh,700px)] lg:h-[clamp(460px,68dvh,820px)]">
         <video
           ref={videoRef}
           autoPlay

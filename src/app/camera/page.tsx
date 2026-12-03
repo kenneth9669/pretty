@@ -206,7 +206,7 @@ export default function CameraPage() {
       />
 
       {/* Top navigation */}
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 md:px-12">
+      <header className="relative z-10 mx-auto flex max-w-[1600px] items-center justify-between px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
         <Link href="/" className="transition hover:opacity-85">
           <StudioBrandMark />
         </Link>
@@ -244,10 +244,10 @@ export default function CameraPage() {
       </header>
 
       {/* Main Booth Workspace */}
-      <div className="relative z-10 mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-2 sm:px-8 md:px-12">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="relative z-10 mx-auto max-w-[1600px] space-y-6 px-2.5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-1 sm:px-5 lg:px-6">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5">
           {/* 1. Webcam Preview & Essential Session Controls (Left top on desktop, First on mobile) */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-3 lg:col-span-8">
             <CameraToolbar
               status={camera.status}
               devices={camera.devices}
@@ -367,7 +367,7 @@ export default function CameraPage() {
 
           {/* 2. Live Layout Preview & Shot Strip (Right sticky column on desktop, Second on mobile) */}
           <div
-            className={`space-y-5 lg:sticky lg:top-6 lg:col-span-5 ${
+            className={`space-y-4 lg:sticky lg:top-4 lg:col-span-4 ${
               !isAutoCapturing ? "lg:row-span-2" : ""
             }`}
           >
@@ -397,7 +397,7 @@ export default function CameraPage() {
 
           {/* 3. Pre-Capture Layout, Template & Capture Settings (Hidden during active auto capture to preserve minimal HUD) */}
           {!isAutoCapturing && (
-            <div className="space-y-4 lg:col-span-7">
+            <div className="space-y-4 lg:col-span-8">
               <nav
                 aria-label="Pre-capture setup tabs"
                 className="grid grid-cols-3 gap-1 rounded-3xl border-[1.5px] border-[#29252d]/20 bg-white/95 p-1.5 shadow-[0_4px_0_rgba(41,37,45,0.08)] backdrop-blur-sm sm:grid-cols-6 sm:rounded-full"
