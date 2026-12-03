@@ -280,7 +280,6 @@ export default function CameraPage() {
               onSelectFilterPreset={setCameraFilterPreset}
               onSelectEffect={(id) => setCameraEffect(id)}
               onChangeEffectIntensity={setCameraEffectIntensity}
-              onOpenAllFiltersAndFx={() => setSetupTab("effects")}
               onStartSession={capture.startSession}
               onCaptureManualPhoto={() => {
                 void capture.captureManualPhoto();

@@ -35,7 +35,6 @@ export interface CameraViewportProps {
   onSelectFilterPreset?: (presetId: FilterPresetId) => void;
   onSelectEffect?: (effectId: CameraEffectId) => void;
   onChangeEffectIntensity?: (intensity: number) => void;
-  onOpenAllFiltersAndFx?: () => void;
   onStartSession?: () => void;
   onCaptureManualPhoto?: () => void;
   onPauseSession?: () => void;
@@ -63,7 +62,6 @@ export function CameraViewport({
   onSelectFilterPreset,
   onSelectEffect,
   onChangeEffectIntensity,
-  onOpenAllFiltersAndFx,
   onStartSession,
   onCaptureManualPhoto,
   onPauseSession,
@@ -73,6 +71,7 @@ export function CameraViewport({
 }: CameraViewportProps) {
   const showVideo = status === "ready" && isVideoReady;
   const [isComparingOriginal, setIsComparingOriginal] = useState(false);
+  const [isFxPanelOpen, setIsFxPanelOpen] = useState(true);
 
   const effectiveFilterPreset: FilterPresetId = isComparingOriginal
     ? "natural"
@@ -88,7 +87,6 @@ export function CameraViewport({
   const trailBufferRef = useRef<HTMLCanvasElement | null>(null);
   const filterStripRef = useRef<HTMLDivElement | null>(null);
   const filterButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const effectStripRef = useRef<HTMLDivElement | null>(null);
   const effectButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Keep selected filter centered/visible inside the horizontal carousel
@@ -103,14 +101,13 @@ export function CameraViewport({
     }
   }, [filterPreset]);
 
-  // Keep selected live FX centered/visible inside the horizontal FX carousel
+  // Keep selected effect visible inside the vertical FX panel
   useEffect(() => {
     const btn = effectButtonRefs.current[effectId];
     if (btn && typeof btn.scrollIntoView === "function") {
       btn.scrollIntoView({
         behavior: "smooth",
         block: "nearest",
-        inline: "center",
       });
     }
   }, [effectId]);
@@ -178,8 +175,9 @@ export function CameraViewport({
 
   return (
     <div className="relative w-full overflow-hidden rounded-[1.5rem] border-2 border-[#29252d] bg-white shadow-[5px_5px_0_rgba(41,37,45,0.18)] sm:rounded-[2rem]">
-      <div className="relative h-[clamp(440px,65dvh,660px)] w-full bg-[#f4dfe8] sm:h-[clamp(540px,66dvh,760px)] lg:h-[clamp(480px,70dvh,840px)]">
-        <video
+      <div className="flex h-[clamp(440px,65dvh,660px)] w-full bg-[#f4dfe8] sm:h-[clamp(540px,66dvh,760px)] lg:h-[clamp(480px,70dvh,840px)]">
+        <div className="relative h-full min-w-0 flex-1 overflow-hidden">
+          <video
           ref={videoRef}
           autoPlay
           playsInline
@@ -217,24 +215,59 @@ export function CameraViewport({
           </div>
         ) : null}
 
-        {/* Progress indicator during active capture or when photos exist */}
-        {showVideo && (isSessionActive || capturedCount > 0) && (
-          <div className="pointer-events-none absolute right-4 top-4 z-10 flex items-center gap-2">
-            {phase === "paused" && (
-              <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold tracking-wide text-[#8c5f70] shadow-sm backdrop-blur-sm">
-                Paused
+        {/* Top-right HUD: Capture progress + Show FX Panel button when hidden */}
+        <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2">
+          {showVideo && (isSessionActive || capturedCount > 0) && (
+            <>
+              {phase === "paused" && (
+                <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold tracking-wide text-[#8c5f70] shadow-sm backdrop-blur-sm">
+                  Paused
+                </span>
+              )}
+              <span
+                aria-label={`Capture progress ${capturedCount} of ${totalCount}`}
+                className="rounded-full bg-[#654c55]/75 px-3.5 py-1 text-xs font-semibold tabular-nums tracking-wider text-white shadow-sm backdrop-blur-xs"
+              >
+                {retakeSlotIndex !== null
+                  ? `Retake ${retakeSlotIndex + 1} / ${totalCount}`
+                  : `${capturedCount} / ${totalCount}`}
               </span>
-            )}
-            <span
-              aria-label={`Capture progress ${capturedCount} of ${totalCount}`}
-              className="rounded-full bg-[#654c55]/75 px-3.5 py-1 text-xs font-semibold tabular-nums tracking-wider text-white shadow-sm backdrop-blur-xs"
+            </>
+          )}
+
+          {showVideo && !isAutoRunning && onSelectEffect && !isFxPanelOpen ? (
+            <button
+              type="button"
+              onClick={() => setIsFxPanelOpen(true)}
+              aria-label="Show FX Panel"
+              title="Show FX Panel"
+              aria-expanded={false}
+              className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[#29252d] bg-white/95 px-3 py-1.5 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d] backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-[#b9d8ff]"
             >
-              {retakeSlotIndex !== null
-                ? `Retake ${retakeSlotIndex + 1} / ${totalCount}`
-                : `${capturedCount} / ${totalCount}`}
-            </span>
-          </div>
-        )}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-3.5 w-3.5"
+              >
+                <rect width="18" height="18" x="3" y="3" rx="2" />
+                <path d="M15 3v18" />
+                <path d="m10 15-3-3 3-3" />
+              </svg>
+              <span>FX</span>
+              {effectId !== "none" ? (
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-[#d58ba5]"
+                />
+              ) : null}
+            </button>
+          ) : null}
+        </div>
 
         {/* Lightweight translucent numeric countdown (12% opacity so face stays clearly visible) */}
         {showVideo && phase === "countdown" && remainingSeconds > 0 && (
@@ -422,12 +455,125 @@ export function CameraViewport({
             </button>
           </div>
         )}
+        </div>
+
+        {/* Integrated Vertical FX Panel inside right side of camera frame */}
+        {showVideo && !isAutoRunning && onSelectEffect ? (
+          <aside
+            aria-label="Live camera FX"
+            aria-hidden={!isFxPanelOpen}
+            className={`flex h-full shrink-0 flex-col overflow-hidden bg-white/95 backdrop-blur-sm transition-[width,opacity] duration-200 ease-out ${
+              isFxPanelOpen
+                ? "visible w-[98px] border-l border-[#f2dce5] opacity-100 sm:w-[136px] lg:w-[156px]"
+                : "invisible pointer-events-none w-0 border-l-0 opacity-0"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1 border-b border-[#f2dce5] px-2 py-2 sm:px-2.5">
+              <span className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-[#29252d]/80">
+                FX ({CAMERA_EFFECT_DEFINITIONS.length - 1})
+              </span>
+              <div className="flex items-center gap-1">
+                {effectId !== "none" ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectEffect("none")}
+                    className="rounded-full bg-[#fff0f5] px-1.5 py-0.5 text-[9px] font-semibold text-[#8c4b64] transition hover:bg-[#fce2ec]"
+                  >
+                    Reset
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setIsFxPanelOpen(false)}
+                  aria-label="Hide FX Panel"
+                  title="Hide FX Panel"
+                  aria-expanded={true}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#edd0dc] bg-white text-[#654c55] transition hover:bg-[#fcecf2]"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                  >
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <path d="M15 3v18" />
+                    <path d="m8 9 3 3-3 3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div
+              role="listbox"
+              aria-label="All live camera effects"
+              className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-y-contain p-1.5 touch-pan-y"
+            >
+              {CAMERA_EFFECT_DEFINITIONS.map((def) => {
+                const selected = effectId === def.id;
+                return (
+                  <button
+                    key={def.id}
+                    ref={(el) => {
+                      effectButtonRefs.current[def.id] = el;
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => onSelectEffect(def.id)}
+                    title={def.description}
+                    className={`flex min-h-9 w-full items-center rounded-full border px-2.5 py-1.5 text-left text-[11px] leading-tight transition sm:px-3 ${
+                      selected
+                        ? "border-[#29252d] bg-[#b9d8ff] font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
+                        : "border-[#29252d]/15 bg-[#fffafd] font-medium text-[#29252d]/80 hover:border-[#29252d]/45 hover:bg-[#f7faff]"
+                    }`}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{def.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeEffectDef.supportsIntensity && onChangeEffectIntensity ? (
+              <div className="border-t border-[#f2dce5] bg-[#fffafd] px-2 py-2 sm:px-2.5">
+                <div className="mb-1 flex items-center justify-between gap-1 text-[10px]">
+                  <label
+                    htmlFor="camera-frame-fx-intensity"
+                    className="truncate font-semibold text-[#5c434c]"
+                  >
+                    Intensity
+                  </label>
+                  <span className="font-bold tabular-nums text-[#8c4b64]">
+                    {safeIntensity}%
+                  </span>
+                </div>
+                <input
+                  id="camera-frame-fx-intensity"
+                  type="range"
+                  min={EFFECT_INTENSITY_LIMITS.min}
+                  max={EFFECT_INTENSITY_LIMITS.max}
+                  step={EFFECT_INTENSITY_LIMITS.step}
+                  value={safeIntensity}
+                  onChange={(e) =>
+                    onChangeEffectIntensity(Number(e.target.value))
+                  }
+                  aria-label="Live camera effect intensity"
+                  className="h-1.5 w-full cursor-pointer accent-[#d58ba5]"
+                />
+              </div>
+            ) : null}
+          </aside>
+        ) : null}
       </div>
 
-      {/* Attached Full Filter Carousel & Real-Time FX Strip (hidden during automatic capture) */}
-      {!isAutoRunning && onSelectFilterPreset && onSelectEffect ? (
+      {/* Attached Filter Carousel (separate from Live FX panel below) */}
+      {!isAutoRunning && onSelectFilterPreset ? (
         <div
-          aria-label="Live camera filter and effect bar"
+          aria-label="Live camera filter bar"
           className="space-y-2 border-t border-[#f2dce5] bg-[#fffafd] px-3.5 py-3"
         >
           {/* Carousel Header + Hold-to-Compare */}
@@ -545,114 +691,6 @@ export function CameraViewport({
             >
               ›
             </button>
-          </div>
-
-          {/* All Live Effects Strip + Inline Intensity */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9c7b87]">
-                Live FX
-              </span>
-              <button
-                type="button"
-                aria-label="Scroll live effects left"
-                onClick={() => {
-                  effectStripRef.current?.scrollBy({
-                    left: -200,
-                    behavior: "smooth",
-                  });
-                }}
-                className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#eed8e1] bg-white text-xs font-semibold text-[#755762] transition hover:bg-[#fceaf1] sm:inline-flex"
-              >
-                ‹
-              </button>
-              <div
-                ref={effectStripRef}
-                role="listbox"
-                aria-label="All live camera effects"
-                onWheel={(e) => {
-                  const el = effectStripRef.current;
-                  if (!el) return;
-                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                    el.scrollLeft += e.deltaY;
-                  }
-                }}
-                className="flex min-w-0 flex-1 snap-x snap-mandatory items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 touch-pan-x"
-              >
-                {CAMERA_EFFECT_DEFINITIONS.map((def) => {
-                  const selected = effectId === def.id;
-                  return (
-                    <button
-                      key={def.id}
-                      ref={(el) => {
-                        effectButtonRefs.current[def.id] = el;
-                      }}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onClick={() => onSelectEffect(def.id)}
-                      title={def.description}
-                      className={`shrink-0 snap-center rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                        selected
-                          ? "border-[#29252d] bg-[#b9d8ff] font-bold text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
-                          : "border-[#29252d]/20 bg-white text-[#29252d]/80 hover:border-[#29252d]/50"
-                      }`}
-                    >
-                      {def.name}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                aria-label="Scroll live effects right"
-                onClick={() => {
-                  effectStripRef.current?.scrollBy({
-                    left: 200,
-                    behavior: "smooth",
-                  });
-                }}
-                className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#eed8e1] bg-white text-xs font-semibold text-[#755762] transition hover:bg-[#fceaf1] sm:inline-flex"
-              >
-                ›
-              </button>
-              {onOpenAllFiltersAndFx ? (
-                <button
-                  type="button"
-                  onClick={onOpenAllFiltersAndFx}
-                  className="shrink-0 rounded-full border border-[#e3c3d0] bg-[#fff5f8] px-2.5 py-1 text-[11px] font-semibold text-[#8c4b64] hover:bg-[#fceaf1]"
-                >
-                  FX Panel…
-                </button>
-              ) : null}
-            </div>
-
-            {activeEffectDef.supportsIntensity && onChangeEffectIntensity ? (
-              <div className="flex items-center gap-2 rounded-full border border-[#eed8e1] bg-white px-3 py-1">
-                <label
-                  htmlFor="inline-camera-fx-intensity"
-                  className="text-[10px] font-semibold text-[#755762]"
-                >
-                  {activeEffectDef.name}
-                </label>
-                <input
-                  id="inline-camera-fx-intensity"
-                  type="range"
-                  min={EFFECT_INTENSITY_LIMITS.min}
-                  max={EFFECT_INTENSITY_LIMITS.max}
-                  step={EFFECT_INTENSITY_LIMITS.step}
-                  value={safeIntensity}
-                  onChange={(e) =>
-                    onChangeEffectIntensity(Number(e.target.value))
-                  }
-                  aria-label="Live camera effect intensity"
-                  className="h-1.5 w-20 cursor-pointer accent-[#d58ba5]"
-                />
-                <span className="w-7 text-right text-[10px] font-semibold tabular-nums text-[#8c4b64]">
-                  {safeIntensity}%
-                </span>
-              </div>
-            ) : null}
           </div>
         </div>
       ) : null}
