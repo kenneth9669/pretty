@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StudioBrandMark } from "@/components/ui/studio-doodles";
-import { GroupBoothPanel } from "@/components/group/group-booth-panel";
 import { LayoutCanvasPreview } from "@/components/editor/layout-canvas-preview";
 import { LayoutCustomizer } from "@/components/editor/layout-customizer";
 import { PhotoEditControls } from "@/components/editor/photo-edit-controls";
@@ -18,7 +17,6 @@ import { RandomizerPanel } from "@/components/randomizer/randomizer-panel";
 import { StickerStudioPanel } from "@/components/stickers/sticker-studio-panel";
 import { TextStudioPanel } from "@/components/text/text-studio-panel";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
-import { useGroupStore } from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import {
   applyLayoutTemplate,
@@ -95,7 +93,6 @@ import type { PlacedSticker, StickerTargetScope } from "@/types/stickers";
 import type { PlacedTextLayer, TextTargetScope } from "@/types/text";
 
 type EditorPanelTab =
-  | "group"
   | "randomizer"
   | "themes"
   | "templates"
@@ -137,7 +134,6 @@ export default function LayoutEditorPage() {
     history: randomizerHistory,
     lastDirection: randomizerLastDirection,
   } = useRandomizerStore();
-  const groupState = useGroupStore();
 
   const [activeTab, setActiveTab] = useState<EditorPanelTab>("templates");
   const [selectedEditPhotoId, setSelectedEditPhotoId] = useState<string | null>(
@@ -784,7 +780,6 @@ export default function LayoutEditorPage() {
               >
                 {(
                   [
-                    { id: "group", label: groupState.enabled ? "Group •" : "Group" },
                     { id: "randomizer", label: "Randomize" },
                     { id: "themes", label: "Themes" },
                     { id: "templates", label: "Templates" },
@@ -818,18 +813,6 @@ export default function LayoutEditorPage() {
                   );
                 })}
               </nav>
-
-              {activeTab === "group" && (
-                <GroupBoothPanel
-                  groupState={groupState}
-                  availablePhotos={availablePhotos}
-                  context="editor"
-                  onSelectPhotoForEdit={(photoId) => {
-                    setSelectedEditPhotoId(photoId);
-                    handleSelectStudioTab("edit-photo");
-                  }}
-                />
-              )}
 
               {activeTab === "randomizer" && (
                 <RandomizerPanel

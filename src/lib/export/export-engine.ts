@@ -1,7 +1,6 @@
 import {
   computeCompositionGeometry,
   renderCompositionToCanvas,
-  type GroupOverlayOptions,
   type RenderablePhotoSource,
 } from "@/lib/layout-engine";
 import { resolveCatalogStickerItem } from "@/lib/stickers/geometry";
@@ -240,7 +239,6 @@ export interface RenderExportPayload {
   uploadedAssets: readonly UploadedStickerAsset[];
   decodedPhotos: ReadonlyMap<string, CanvasImageSource>;
   decodedStickers: ReadonlyMap<string, CanvasImageSource>;
-  groupOverlay?: GroupOverlayOptions;
 }
 
 /**
@@ -304,7 +302,6 @@ export function renderExportToCanvas(
       uploadedStickerAssets: payload.uploadedAssets,
       decodedStickerImages: payload.decodedStickers,
       transparentBackground: useTransparentBg,
-      groupOverlay: payload.groupOverlay,
     });
     return dims;
   }
@@ -323,7 +320,6 @@ export function renderExportToCanvas(
       uploadedStickerAssets: payload.uploadedAssets,
       decodedStickerImages: payload.decodedStickers,
       transparentBackground: useTransparentBg,
-      groupOverlay: payload.groupOverlay,
     });
 
     targetCanvas.width = dims.outputWidth;

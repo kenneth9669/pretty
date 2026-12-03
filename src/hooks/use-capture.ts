@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCameraEffectsSnapshot } from "@/lib/camera-effects-store";
 import { captureFrameFromVideo } from "@/lib/capture-frame";
-import { recordCapturedPhotoForGroup } from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import { getLayoutSessionSnapshot } from "@/lib/layout-session-store";
 import { applyInitialPhotoFilterAndEffect } from "@/lib/photo-edit-store";
@@ -231,14 +230,7 @@ export function useCapture({
           return;
         }
 
-        const previousPhotoId =
-          getPhotoSessionSnapshot().slots[slotIndex]?.id ?? null;
         setPhotoSlot(slotIndex, photo);
-        recordCapturedPhotoForGroup(
-          photo.id,
-          slotIndex,
-          isSingleRetake ? previousPhotoId : null
-        );
         const activeLook = getCameraEffectsSnapshot();
         applyInitialPhotoFilterAndEffect(
           photo.id,
@@ -563,15 +555,7 @@ export function useCapture({
         return;
       }
 
-      const previousPhotoId =
-        getPhotoSessionSnapshot().slots[slotToCapture]?.id ?? null;
-      const isRetake = retakeSlotRef.current !== null;
       setPhotoSlot(slotToCapture, photo);
-      recordCapturedPhotoForGroup(
-        photo.id,
-        slotToCapture,
-        isRetake ? previousPhotoId : null
-      );
       const activeLook = getCameraEffectsSnapshot();
       applyInitialPhotoFilterAndEffect(
         photo.id,

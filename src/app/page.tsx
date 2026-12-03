@@ -83,12 +83,6 @@ export default function Home() {
               Start Photo Booth ♡
             </Link>
             <Link
-              href="/camera?group=1"
-              className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-[#29252d] bg-[#b9d8ff] px-6 py-3 text-sm font-bold tracking-wide text-[#29252d] shadow-[2px_2px_0_#29252d] transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#29252d]"
-            >
-              Group Booth
-            </Link>
-            <Link
               href="/camera?tab=templates"
               className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-5 py-3 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d] transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#29252d]"
             >

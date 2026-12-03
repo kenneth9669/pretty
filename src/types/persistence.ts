@@ -1,6 +1,5 @@
 import type { CameraEffectsState } from "@/lib/camera-effects-store";
 import type { LayoutSessionState } from "@/lib/layout-session-store";
-import type { GroupSessionState } from "@/types/group";
 import type { CaptureSettings } from "@/types/photo-booth";
 import type { PhotoEditState } from "@/types/photo-edit";
 import type { PlacedSticker } from "@/types/stickers";
@@ -63,8 +62,6 @@ export interface StoredCreationRecord {
   uploadedStickers: StoredUploadedStickerMetadata[];
   textScopes: Record<string, PlacedTextLayer[]>;
   cameraEffects: CameraEffectsState;
-  /** Optional Stage 13 group booth state (absent on pre-Stage-13 creations) */
-  groupState?: GroupSessionState;
 }
 
 export interface StoredAssetRecord {

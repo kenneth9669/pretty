@@ -11,17 +11,11 @@ import { LiveLayoutPreview } from "@/components/camera/live-layout-preview";
 import { CaptureControls } from "@/components/capture/capture-controls";
 import { CaptureSettingsPanel } from "@/components/capture/capture-settings-panel";
 import { PhotoThumbnails } from "@/components/capture/photo-thumbnails";
-import { GroupBoothPanel } from "@/components/group/group-booth-panel";
 import { LayoutSelector } from "@/components/layouts/layout-selector";
 import { TemplateSelector } from "@/components/layouts/template-selector";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
 import { useCamera } from "@/hooks/use-camera";
 import { useCapture } from "@/hooks/use-capture";
-import {
-  getActiveTurnParticipant,
-  startGroupSession,
-  useGroupStore,
-} from "@/lib/group-store";
 import {
   resetCameraEffects,
   setCameraEffect,
@@ -60,7 +54,6 @@ import type { LayoutId, TemplateId } from "@/types/layout";
 import type { CapturedPhoto, PhotoCount } from "@/types/photo-booth";
 
 type BoothSetupTab =
-  | "group"
   | "themes"
   | "layout"
   | "templates"
@@ -72,9 +65,6 @@ export default function CameraPage() {
   const [setupTab, setSetupTab] = useState<BoothSetupTab>(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("group") === "1") {
-        return "group";
-      }
       const tabParam = params.get("tab");
       if (tabParam === "templates" || tabParam === "themes") {
         return tabParam;
@@ -83,7 +73,6 @@ export default function CameraPage() {
     return "layout";
   });
   const cameraEffects = useCameraEffects();
-  const groupState = useGroupStore();
   const { activeThemeId, revertSnapshot: themeRevertSnapshot } =
     useThemeStore();
   const { history: randomizerHistory, lastDirection: randomizerLastDirection } =
@@ -137,10 +126,6 @@ export default function CameraPage() {
         getLayoutSessionSnapshot().customization.layoutId
       );
       syncCaptureCountWithLayout(nextDef.slotCount as PhotoCount);
-    }
-    if (params.get("group") === "1") {
-      appliedQuickParamRef.current = true;
-      startGroupSession();
     }
   }, []);
 
@@ -341,38 +326,6 @@ export default function CameraPage() {
                 void capture.captureManualPhoto();
               }}
             />
-
-            {groupState.enabled ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#f2d6e0] bg-white/85 px-4 py-2 text-xs text-[#654c55] shadow-xs">
-                <span className="font-semibold">
-                  Group Booth
-                  {groupState.groupName.trim()
-                    ? ` · ${groupState.groupName.trim()}`
-                    : ""}
-                </span>
-                {groupState.captureMode === "individual-turns" ? (
-                  (() => {
-                    const turnOwner = getActiveTurnParticipant();
-                    return turnOwner ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0f6] px-2.5 py-0.5 font-semibold text-[#8c4b64]">
-                        <span
-                          aria-hidden="true"
-                          style={{ backgroundColor: turnOwner.color }}
-                          className="h-2.5 w-2.5 rounded-full"
-                        />
-                        Turn: {turnOwner.name}
-                      </span>
-                    ) : null;
-                  })()
-                ) : (
-                  <span className="text-[11px] text-[#8d6e79]">
-                    {groupState.captureMode === "group-sequence"
-                      ? "Group Sequence"
-                      : "Free Group Capture"}
-                  </span>
-                )}
-              </div>
-            ) : null}
           </div>
 
           {/* 2. Live Layout Preview & Shot Strip (Right sticky column on desktop, Second on mobile) */}
@@ -410,14 +363,10 @@ export default function CameraPage() {
             <div className="space-y-4 lg:col-span-8">
               <nav
                 aria-label="Pre-capture setup tabs"
-                className="grid grid-cols-3 gap-1 rounded-3xl border-[1.5px] border-[#29252d]/20 bg-white/95 p-1.5 shadow-[0_4px_0_rgba(41,37,45,0.08)] backdrop-blur-sm sm:grid-cols-6 sm:rounded-full"
+                className="grid grid-cols-3 gap-1 rounded-3xl border-[1.5px] border-[#29252d]/20 bg-white/95 p-1.5 shadow-[0_4px_0_rgba(41,37,45,0.08)] backdrop-blur-sm sm:grid-cols-5 sm:rounded-full"
               >
                 {(
                   [
-                    {
-                      id: "group",
-                      label: groupState.enabled ? "Group •" : "Group",
-                    },
                     { id: "themes", label: "Themes" },
                     {
                       id: "layout",
@@ -456,14 +405,6 @@ export default function CameraPage() {
                   );
                 })}
               </nav>
-
-              {setupTab === "group" && (
-                <GroupBoothPanel
-                  groupState={groupState}
-                  availablePhotos={availablePhotos}
-                  context="camera"
-                />
-              )}
 
               {setupTab === "themes" && (
                 <div className="space-y-4">

@@ -13,10 +13,6 @@ import {
   loadExportAssets,
   triggerBrowserBlobDownload,
 } from "@/lib/export/export-engine";
-import {
-  getParticipantLabelForPhoto,
-  useGroupStore,
-} from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import {
   resolveFreeformSlotPhotos,
@@ -42,7 +38,6 @@ export default function ExportPage() {
   const { records: editRecords } = usePhotoEditStore();
   const { scopes: stickerScopes, uploadedAssets } = useStickerStore();
   const { scopes: textScopes } = useTextStore();
-  const groupState = useGroupStore();
 
   const [exportSettings, setExportSettings] = useState<ExportSettings>(
     DEFAULT_EXPORT_SETTINGS
@@ -153,18 +148,6 @@ export default function ExportPage() {
         uploadedAssets,
         decodedPhotos,
         decodedStickers,
-        groupOverlay: groupState.enabled
-          ? {
-              enabled: true,
-              groupName: groupState.groupName,
-              groupSubtitle: groupState.groupSubtitle,
-              showGroupHeader: groupState.showGroupHeader,
-              showParticipantLabels: groupState.showParticipantLabels,
-              slotLabels: resolvedSlotPhotos.map((p) =>
-                getParticipantLabelForPhoto(groupState, p?.id)
-              ),
-            }
-          : undefined,
       });
 
       const targetName = generateExportFilename(
@@ -195,7 +178,6 @@ export default function ExportPage() {
     stickerScopes,
     textScopes,
     uploadedAssets,
-    groupState,
     router,
   ]);
 
