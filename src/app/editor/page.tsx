@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StudioBrandMark } from "@/components/ui/studio-doodles";
 import { GroupBoothPanel } from "@/components/group/group-booth-panel";
@@ -50,6 +51,7 @@ import {
   usePhotoEditStore,
 } from "@/lib/photo-edit-store";
 import { usePhotoSessionStore } from "@/lib/photo-session-store";
+import { clearCompletedCaptureSession } from "@/lib/session-cleanup";
 import {
   canRedoStickers,
   canUndoStickers,
@@ -75,14 +77,6 @@ import {
   revertThemePack,
   useThemeStore,
 } from "@/lib/themes/theme-store";
-import {
-  flushAutoDraftNow,
-  retryDraftSave,
-  saveCreationManually,
-  scheduleAutoDraftSave,
-  setActiveCreationName,
-  useDraftStore,
-} from "@/lib/persistence/draft-store";
 import {
   lockAllRandomizerElements,
   quickCreate,
@@ -117,6 +111,7 @@ const EMPTY_STICKERS: readonly PlacedSticker[] = [];
 const EMPTY_TEXT_LAYERS: readonly PlacedTextLayer[] = [];
 
 export default function LayoutEditorPage() {
+  const router = useRouter();
   const { slots } = usePhotoSessionStore();
   const {
     customization,
@@ -142,12 +137,6 @@ export default function LayoutEditorPage() {
     history: randomizerHistory,
     lastDirection: randomizerLastDirection,
   } = useRandomizerStore();
-  const {
-    activeCreationId,
-    activeCreationName,
-    draftStatus,
-    errorMessage: draftErrorMessage,
-  } = useDraftStore();
   const groupState = useGroupStore();
 
   const [activeTab, setActiveTab] = useState<EditorPanelTab>("templates");
@@ -436,33 +425,6 @@ export default function LayoutEditorPage() {
     effectiveTextScope,
   ]);
 
-  useEffect(() => {
-    if (availablePhotos.length === 0) {
-      return;
-    }
-    scheduleAutoDraftSave();
-  }, [
-    availablePhotos.length,
-    customization,
-    freeformSlots,
-    slotPhotoIds,
-    editRecords,
-    stickerScopes,
-    textScopes,
-    activeThemeId,
-    groupState,
-  ]);
-
-  useEffect(() => {
-    const handlePageHide = () => {
-      void flushAutoDraftNow();
-    };
-    window.addEventListener("pagehide", handlePageHide);
-    return () => {
-      window.removeEventListener("pagehide", handlePageHide);
-    };
-  }, []);
-
   const showIndividualStickerStage =
     activeTab === "stickers" &&
     effectiveStickerScope.kind === "photo" &&
@@ -472,6 +434,11 @@ export default function LayoutEditorPage() {
     activeTab === "text" &&
     effectiveTextScope.kind === "photo" &&
     textTargetPhoto !== null;
+
+  const handleCancelSession = useCallback(() => {
+    clearCompletedCaptureSession();
+    router.push("/camera");
+  }, [router]);
 
   return (
     <main className="pretty-paper-bg relative min-h-screen overflow-x-hidden text-[#29252d]">
@@ -509,75 +476,24 @@ export default function LayoutEditorPage() {
           </Link>
           <Link
             href="/creations"
-            onClick={() => {
-              void flushAutoDraftNow();
-            }}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#e8c6d4] bg-white/85 px-4 py-1.5 text-xs font-medium text-[#755460] shadow-2xs transition hover:bg-[#fcecf2]"
           >
             <span>Creations</span>
           </Link>
           {availablePhotos.length > 0 && (
             <>
-              <input
-                type="text"
-                value={activeCreationName}
-                onChange={(e) => setActiveCreationName(e.target.value)}
-                aria-label="Creation name"
-                placeholder="Untitled Creation"
-                className="h-9 w-36 rounded-full border border-[#edd0dc] bg-white/90 px-3 text-xs font-medium text-[#5c434c] placeholder:text-[#b496a1] focus:border-[#d58ba5] focus:outline-none sm:w-44"
-              />
               <button
                 type="button"
-                disabled={draftStatus === "saving"}
-                onClick={() => {
-                  void saveCreationManually(activeCreationName, {
-                    saveAsCopy: false,
-                  });
-                }}
-                className="inline-flex min-h-9 items-center rounded-full border border-[#d994ad] bg-[#fff5f8] px-3.5 py-1.5 text-xs font-semibold text-[#8c4b64] transition hover:bg-[#fceaf1] disabled:opacity-50"
+                onClick={handleCancelSession}
+                className="inline-flex min-h-9 items-center rounded-full border border-[#edd0dc] bg-white/85 px-3.5 py-1.5 text-xs font-medium text-[#9c6277] transition hover:bg-[#fdf0f4]"
               >
-                {activeCreationId ? "Save" : "Save Creation"}
+                Cancel
               </button>
-              {activeCreationId ? (
-                <button
-                  type="button"
-                  disabled={draftStatus === "saving"}
-                  onClick={() => {
-                    void saveCreationManually(undefined, { saveAsCopy: true });
-                  }}
-                  className="inline-flex min-h-9 items-center rounded-full border border-[#e8c6d4] bg-white/85 px-3 py-1.5 text-xs font-medium text-[#755460] transition hover:bg-[#fcecf2] disabled:opacity-50"
-                >
-                  Save a Copy
-                </button>
-              ) : null}
-              {draftStatus === "saving" ? (
-                <span className="text-[11px] font-medium text-[#9c7b87]">
-                  Saving…
-                </span>
-              ) : draftStatus === "saved" ? (
-                <span className="text-[11px] font-medium text-[#6f8a6e]">
-                  Saved locally
-                </span>
-              ) : draftStatus === "error" ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void retryDraftSave();
-                  }}
-                  title={draftErrorMessage ?? "Failed to save locally"}
-                  className="rounded-full border border-[#e5a1b3] bg-[#fff1f4] px-2.5 py-1 text-[11px] font-semibold text-[#8f3850]"
-                >
-                  Save failed · Retry
-                </button>
-              ) : null}
               <Link
                 href="/export"
-                onClick={() => {
-                  void flushAutoDraftNow();
-                }}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#d994ad] px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#c77d99]"
               >
-                <span>Export &amp; Download</span>
+                <span>Export</span>
                 <span aria-hidden="true">→</span>
               </Link>
             </>
@@ -847,26 +763,13 @@ export default function LayoutEditorPage() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    disabled={draftStatus === "saving"}
-                    onClick={() => {
-                      void saveCreationManually(activeCreationName, {
-                        saveAsCopy: false,
-                      });
-                    }}
-                    title="Save creation locally in browser storage"
-                    className="rounded-full border border-[#29252d]/30 bg-white px-3 py-1.5 text-xs font-bold text-[#29252d] transition hover:bg-[#fff09a]/55 disabled:opacity-50"
+                    onClick={handleCancelSession}
+                    className="rounded-full border border-[#edd0dc] bg-white/85 px-3 py-1.5 text-xs font-medium text-[#9c6277] transition hover:bg-[#fdf0f4]"
                   >
-                    {draftStatus === "saving"
-                      ? "Saving…"
-                      : activeCreationId
-                        ? "Save"
-                        : "Save"}
+                    Cancel
                   </button>
                   <Link
                     href="/export"
-                    onClick={() => {
-                      void flushAutoDraftNow();
-                    }}
                     className="pretty-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold"
                   >
                     Export →
@@ -1157,15 +1060,10 @@ export default function LayoutEditorPage() {
         >
           <button
             type="button"
-            disabled={draftStatus === "saving"}
-            onClick={() => {
-              void saveCreationManually(activeCreationName, {
-                saveAsCopy: false,
-              });
-            }}
-            className="min-h-10 rounded-full border border-[#29252d]/30 bg-white px-3.5 py-2 text-xs font-bold text-[#29252d]"
+            onClick={handleCancelSession}
+            className="min-h-10 rounded-full border border-[#edd0dc] bg-white/90 px-3 py-2 text-xs font-medium text-[#9c6277] transition hover:bg-[#fdf0f4]"
           >
-            {draftStatus === "saving" ? "Saving…" : "Save"}
+            Cancel
           </button>
           <button
             type="button"
@@ -1176,9 +1074,6 @@ export default function LayoutEditorPage() {
           </button>
           <Link
             href="/export"
-            onClick={() => {
-              void flushAutoDraftNow();
-            }}
             className="pretty-btn-primary inline-flex min-h-10 flex-1 items-center justify-center rounded-full px-4 py-2 text-xs font-bold"
           >
             Export →

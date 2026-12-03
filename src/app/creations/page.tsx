@@ -9,16 +9,14 @@ import {
   deleteCreation,
   duplicateCreation,
   listSavedCreations,
-  loadCreationById,
   renameCreation,
 } from "@/lib/persistence/creations-repository";
 import { estimateBrowserStorageQuota } from "@/lib/persistence/db";
 import { openCreationFromStorage } from "@/lib/persistence/draft-store";
-import {
-  ACTIVE_DRAFT_ID,
-  type CreationListItem,
-  type CreationSortOrder,
-  type StorageQuotaInfo,
+import type {
+  CreationListItem,
+  CreationSortOrder,
+  StorageQuotaInfo,
 } from "@/types/persistence";
 
 function formatBytes(bytes: number): string {
@@ -32,7 +30,6 @@ function formatBytes(bytes: number): string {
 export default function CreationsGalleryPage() {
   const router = useRouter();
   const [items, setItems] = useState<CreationListItem[]>([]);
-  const [activeDraft, setActiveDraft] = useState<CreationListItem | null>(null);
   const [sortBy, setSortBy] = useState<CreationSortOrder>("recent");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -41,35 +38,19 @@ export default function CreationsGalleryPage() {
   const [quota, setQuota] = useState<StorageQuotaInfo | null>(null);
 
   const fetchGalleryData = useCallback(async () => {
-    const [list, draftLoaded, quotaInfo] = await Promise.all([
+    const [list, quotaInfo] = await Promise.all([
       listSavedCreations({ sortBy, query, includeDraft: false }),
-      loadCreationById(ACTIVE_DRAFT_ID),
       estimateBrowserStorageQuota(),
     ]);
-    return { list, draftLoaded, quotaInfo };
+    return { list, quotaInfo };
   }, [query, sortBy]);
 
   const loadGallery = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const { list, draftLoaded, quotaInfo } = await fetchGalleryData();
+      const { list, quotaInfo } = await fetchGalleryData();
       setItems(list);
-      setActiveDraft(
-        draftLoaded
-          ? {
-              id: draftLoaded.record.id,
-              isDraft: true,
-              name: draftLoaded.record.name,
-              createdAt: draftLoaded.record.createdAt,
-              updatedAt: draftLoaded.record.updatedAt,
-              photoCount: draftLoaded.record.photoCount,
-              layoutSummary: draftLoaded.record.layoutSummary,
-              themeId: draftLoaded.record.themeId,
-              thumbnailDataUrl: draftLoaded.record.thumbnailDataUrl,
-            }
-          : null
-      );
       setQuota(quotaInfo);
     } catch (err) {
       setError(
@@ -85,24 +66,9 @@ export default function CreationsGalleryPage() {
   useEffect(() => {
     let active = true;
     fetchGalleryData()
-      .then(({ list, draftLoaded, quotaInfo }) => {
+      .then(({ list, quotaInfo }) => {
         if (!active) return;
         setItems(list);
-        setActiveDraft(
-          draftLoaded
-            ? {
-                id: draftLoaded.record.id,
-                isDraft: true,
-                name: draftLoaded.record.name,
-                createdAt: draftLoaded.record.createdAt,
-                updatedAt: draftLoaded.record.updatedAt,
-                photoCount: draftLoaded.record.photoCount,
-                layoutSummary: draftLoaded.record.layoutSummary,
-                themeId: draftLoaded.record.themeId,
-                thumbnailDataUrl: draftLoaded.record.thumbnailDataUrl,
-              }
-            : null
-        );
         setQuota(quotaInfo);
         setError(null);
       })
@@ -249,42 +215,6 @@ export default function CreationsGalleryPage() {
             </div>
           ) : null}
         </section>
-
-        {/* Active Working Draft Banner */}
-        {activeDraft && activeDraft.photoCount > 0 ? (
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border-[1.5px] border-[#29252d] bg-[#fff09a]/55 p-5 shadow-[3px_3px_0_rgba(41,37,45,0.16)]">
-            <div className="flex items-center gap-4">
-              {activeDraft.thumbnailDataUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={activeDraft.thumbnailDataUrl}
-                  alt="Latest working draft preview"
-                  className="h-16 w-16 rounded-2xl border border-white object-cover shadow-xs"
-                />
-              ) : null}
-              <div>
-                <span className="rounded-full bg-[#d58ba5] px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                  Auto-Saved Draft
-                </span>
-                <h2 className="mt-1 font-serif text-lg text-[#5c434c]">
-                  Continue your latest working session
-                </h2>
-                <p className="text-xs text-[#8d6e79]">
-                  {activeDraft.photoCount} photos · {activeDraft.layoutSummary}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={busyId === activeDraft.id}
-              onClick={() => void handleOpen(activeDraft.id)}
-              className="rounded-full bg-[#d994ad] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#c77d99]"
-            >
-              Resume Draft →
-            </button>
-          </section>
-        ) : null}
 
         {/* Search & Sort Controls */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

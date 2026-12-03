@@ -459,6 +459,15 @@ export function restoreGroupFromPersistence(
   emitChange();
 }
 
+export function clearGroupPhotoAssignments(): void {
+  state = {
+    ...state,
+    activeTurnIndex: 0,
+    photoAssignments: {},
+  };
+  emitChange();
+}
+
 export function resetGroupStoreForTesting(): void {
   state = createDefaultGroupState();
   emitChange();

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import {
+  deleteCreation,
   loadCreationById,
   saveCreationRecord,
 } from "@/lib/persistence/creations-repository";
@@ -326,6 +327,26 @@ export async function openCreationFromStorage(id: string): Promise<boolean> {
   };
   emitChange();
   return true;
+}
+
+export function clearWorkingDraftSession(): void {
+  clearAutoDraftTimer();
+  lastSavedFingerprint = null;
+  inFlightSavePromise = null;
+  state = {
+    activeCreationId: null,
+    activeCreationName: DEFAULT_CREATION_NAME,
+    activeCreatedAt: null,
+    draftStatus: "idle",
+    lastSavedAt: null,
+    errorMessage: null,
+    isQuotaError: false,
+  };
+  emitChange();
+
+  if (typeof indexedDB !== "undefined") {
+    void deleteCreation(ACTIVE_DRAFT_ID).catch(() => {});
+  }
 }
 
 export function resetDraftStoreForTesting(): void {

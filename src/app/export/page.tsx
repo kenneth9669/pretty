@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { StudioBrandMark } from "@/components/ui/studio-doodles";
 import { ExportPreview } from "@/components/export/export-preview";
@@ -24,6 +25,7 @@ import {
 } from "@/lib/layout-session-store";
 import { usePhotoEditStore } from "@/lib/photo-edit-store";
 import { usePhotoSessionStore } from "@/lib/photo-session-store";
+import { clearCompletedCaptureSession } from "@/lib/session-cleanup";
 import { useStickerStore } from "@/lib/sticker-store";
 import { useTextStore } from "@/lib/text-store";
 import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from "@/types/export";
@@ -33,6 +35,7 @@ import type { PlacedSticker } from "@/types/stickers";
 import type { PlacedTextLayer } from "@/types/text";
 
 export default function ExportPage() {
+  const router = useRouter();
   const { slots } = usePhotoSessionStore();
   const { customization, slotPhotoIds, freeformSlots } =
     useLayoutSessionStore();
@@ -170,6 +173,8 @@ export default function ExportPage() {
       );
       triggerBrowserBlobDownload(blob, targetName);
       setLastDownloadedName(targetName);
+      clearCompletedCaptureSession();
+      router.push("/camera");
     } catch (err) {
       setExportError(
         err instanceof Error
@@ -191,6 +196,7 @@ export default function ExportPage() {
     textScopes,
     uploadedAssets,
     groupState,
+    router,
   ]);
 
   return (
