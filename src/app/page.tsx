@@ -1,91 +1,167 @@
 import Link from "next/link";
 import { HomeDraftActions } from "@/components/home/home-draft-actions";
 import { QuickCreateLauncher } from "@/components/home/quick-create-launcher";
+import {
+  StudioBrandMark,
+  StudioStickerTag,
+} from "@/components/ui/studio-doodles";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#fff8f8] text-[#654c55]">
-      {/* Decorative background */}
-      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f9dce7] opacity-60 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f5dce8] opacity-60 blur-3xl" />
+    <main className="pretty-paper-bg relative min-h-screen overflow-x-hidden text-[#29252d]">
+      {/* Subtle pastel studio accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f6b8cc] opacity-35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#b9d8ff] opacity-40 blur-3xl"
+      />
 
-      <nav className="relative z-10 flex items-center justify-between px-8 py-6 md:px-16">
-        <h2 className="font-serif text-2xl tracking-wide">
-          PRETTY <span className="text-[#d98ba9]">♡</span>
-        </h2>
-        <span className="text-xs tracking-[0.25em] text-[#b58b9b]">
-          YOUR LITTLE PHOTO BOOTH
-        </span>
+      {/* Top Navigation */}
+      <nav
+        aria-label="Primary navigation"
+        className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 md:px-10"
+      >
+        <div className="flex items-center gap-3">
+          <StudioBrandMark />
+          <span className="hidden rounded-full border border-[#29252d]/20 bg-white/80 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-[#29252d]/75 sm:inline-block">
+            CREATIVE PHOTO STUDIO
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/camera?tab=templates"
+            className="rounded-full border border-[#29252d]/25 bg-white/90 px-4 py-2 text-xs font-semibold text-[#29252d] shadow-[2px_2px_0_rgba(41,37,45,0.12)] transition hover:-translate-y-0.5 hover:bg-[#c9e8c5]"
+          >
+            Templates
+          </Link>
+          <Link
+            href="/creations"
+            className="rounded-full border border-[#29252d]/25 bg-white/90 px-4 py-2 text-xs font-semibold text-[#29252d] shadow-[2px_2px_0_rgba(41,37,45,0.12)] transition hover:-translate-y-0.5 hover:bg-[#fff09a]"
+          >
+            Saved Creations
+          </Link>
+        </div>
       </nav>
 
-      <section className="relative z-10 mx-auto flex min-h-[80vh] max-w-6xl flex-col items-center justify-center gap-12 px-6 py-16 md:flex-row">
+      {/* Hero Creative Scrapbook Studio */}
+      <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center justify-between gap-12 px-6 pb-14 pt-6 md:flex-row md:px-10 md:py-10">
         <div className="flex-1 text-center md:text-left">
-          <p className="mb-5 text-xs font-medium uppercase tracking-[0.35em] text-[#c18b9f]">
-            A little place for pretty memories
-          </p>
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+            <StudioStickerTag bg="#fff09a" rotateClass="-rotate-2">
+              ✦ 28 FILTERS · 17 LIVE FX
+            </StudioStickerTag>
+            <StudioStickerTag bg="#c8b5f5" rotateClass="rotate-1">
+              30 THEME PACKS
+            </StudioStickerTag>
+          </div>
 
-          <h1 className="font-serif text-6xl leading-[1.1] tracking-tight md:text-8xl">
-            Capture your
+          <h1 className="font-serif text-5xl font-bold leading-[1.06] tracking-tight text-[#29252d] sm:text-6xl lg:text-7xl">
+            Snap, collage &amp;
             <br />
-            <span className="italic text-[#d58ba5]">pretty</span> moments.
+            <span className="inline-block -rotate-1 rounded-2xl border-2 border-[#29252d] bg-[#f6b8cc] px-3 py-0.5 italic shadow-[3px_3px_0_#29252d]">
+              remix
+            </span>{" "}
+            your shots.
           </h1>
 
-          <p className="mx-auto mt-7 max-w-md text-sm leading-7 text-[#987b85] md:mx-0 md:text-base">
-            Take cute pictures, create beautiful photo strips,
-            decorate with lovely stickers, and keep your
-            favorite memories forever.
+          <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-[#29252d]/80 md:mx-0 md:text-base">
+            Shoot solo or with friends, browse 30 aesthetic theme packs and 19
+            templates, apply live camera effects, layer stickers and bold
+            typography, and export print-ready PNG or JPEG keepsakes.
           </p>
 
-          <Link
-            href="/camera"
-            className="mt-9 inline-block rounded-full bg-[#d994ad] px-10 py-4 text-sm font-medium tracking-wide text-white shadow-lg shadow-[#e8c4d1]/50 transition-all duration-300 hover:-translate-y-1 hover:bg-[#c77d99] hover:shadow-xl"
-          >
-            Start photo booth  ♡
-          </Link>
+          {/* Primary Launch Actions */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <Link
+              href="/camera"
+              className="pretty-btn-primary inline-flex min-h-12 items-center rounded-full px-8 py-3 text-sm font-bold tracking-wide transition"
+            >
+              Start Photo Booth ♡
+            </Link>
+            <Link
+              href="/camera?group=1"
+              className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-[#29252d] bg-[#b9d8ff] px-6 py-3 text-sm font-bold tracking-wide text-[#29252d] shadow-[2px_2px_0_#29252d] transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#29252d]"
+            >
+              Group Booth
+            </Link>
+            <Link
+              href="/camera?tab=templates"
+              className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-5 py-3 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d] transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#29252d]"
+            >
+              Explore Templates
+            </Link>
+          </div>
 
           <HomeDraftActions />
 
           <QuickCreateLauncher />
 
-          <p className="mt-5 text-xs tracking-wide text-[#bd9da9]">
-            no account needed · just you and your memories
+          <p className="mt-4 text-[11px] font-medium tracking-wide text-[#29252d]/65">
+            100% client-side · No account required · Saved locally on your device
           </p>
         </div>
 
-        {/* Photo booth preview */}
+        {/* Asymmetric Scrapbook Collage Preview Card */}
         <div className="relative flex flex-1 items-center justify-center">
-          <div className="absolute left-8 top-5 rotate-[-15deg] text-4xl text-[#d994ad]">
-            ♡
+          <div
+            aria-hidden="true"
+            className="absolute -left-2 top-3 z-20 -rotate-12 rounded-full border-[1.5px] border-[#29252d] bg-[#fff09a] px-3 py-1 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d]"
+          >
+            ☺ SAY CHEESE!
           </div>
-          <div className="absolute bottom-10 right-5 rotate-12 text-3xl">
-            🎀
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-3 right-2 z-20 rotate-6 rounded-full border-[1.5px] border-[#29252d] bg-[#c9e8c5] px-3 py-1 text-xs font-bold text-[#29252d] shadow-[2px_2px_0_#29252d]"
+          >
+            ★ 19 TEMPLATES
           </div>
 
-          <div className="w-64 rotate-3 rounded-sm bg-white p-4 pb-8 shadow-2xl shadow-[#cdaab7]/30 transition-transform duration-500 hover:rotate-0 md:w-72">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex aspect-[4/5] items-center justify-center bg-[#f8dce6] text-4xl">
-                🌷
+          <div className="w-72 rotate-2 rounded-3xl border-2 border-[#29252d] bg-white p-4 pb-6 shadow-[6px_6px_0_#29252d] transition-transform duration-300 hover:rotate-0 sm:w-80">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-[#29252d]/20 bg-[#f6b8cc]/45 p-2 text-center">
+                <span className="text-3xl" aria-hidden="true">🎀</span>
+                <span className="mt-1 text-[10px] font-bold text-[#29252d]">
+                  Coquette
+                </span>
               </div>
-              <div className="flex aspect-[4/5] items-center justify-center bg-[#f5e5e8] text-4xl">
-                🧸
+              <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-[#29252d] bg-[#29252d] p-2 text-center">
+                <span className="text-3xl" aria-hidden="true">⚡</span>
+                <span className="mt-1 text-[10px] font-bold text-[#fff09a]">
+                  Cyber Y2K
+                </span>
               </div>
-              <div className="flex aspect-[4/5] items-center justify-center bg-[#f5e5e8] text-4xl">
-                🎀
+              <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-[#29252d]/20 bg-[#fff09a]/55 p-2 text-center">
+                <span className="text-3xl" aria-hidden="true">🎞</span>
+                <span className="mt-1 text-[10px] font-bold text-[#29252d]">
+                  35mm Film
+                </span>
               </div>
-              <div className="flex aspect-[4/5] items-center justify-center bg-[#f8dce6] text-4xl">
-                💗
+              <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-2xl border border-[#29252d]/20 bg-[#b9d8ff]/55 p-2 text-center">
+                <span className="text-3xl" aria-hidden="true">✦</span>
+                <span className="mt-1 text-[10px] font-bold text-[#29252d]">
+                  Editorial
+                </span>
               </div>
             </div>
 
-            <p className="mt-5 text-center font-serif text-lg italic text-[#b77f94]">
-              PRETTY ♡
-            </p>
+            <div className="mt-4 flex items-center justify-between px-1">
+              <span className="font-serif text-base font-bold italic text-[#29252d]">
+                PRETTY
+              </span>
+              <span className="rounded-full border border-[#29252d]/25 bg-[#c8b5f5]/50 px-2.5 py-0.5 text-[10px] font-bold text-[#29252d]">
+                30 Themes
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      <footer className="relative z-10 pb-7 text-center text-xs tracking-widest text-[#c2a2ae]">
-        MADE WITH LOVE ♡
+      <footer className="relative z-10 pb-8 text-center text-xs font-semibold tracking-widest text-[#29252d]/55">
+        PRETTY · LOCAL CREATIVE PHOTO STUDIO
       </footer>
     </main>
   );

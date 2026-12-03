@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { StudioBrandMark } from "@/components/ui/studio-doodles";
 import { CreationCard } from "@/components/creations/creation-card";
 import {
   deleteCreation,
@@ -177,26 +178,23 @@ export default function CreationsGalleryPage() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#fff8f8] text-[#654c55]">
+    <main className="pretty-paper-bg relative min-h-screen overflow-x-hidden text-[#29252d]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f9dce7] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#fff09a] opacity-35 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f5dce8] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f6b8cc] opacity-30 blur-3xl"
       />
 
       {/* Top Navigation */}
       <header className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
         <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="font-serif text-2xl tracking-wide text-[#654c55] transition hover:opacity-80"
-          >
-            PRETTY <span className="text-[#d98ba9]">♡</span>
+          <Link href="/" className="transition hover:opacity-85">
+            <StudioBrandMark />
           </Link>
-          <span className="hidden text-xs tracking-[0.25em] text-[#b58b9b] md:inline">
+          <span className="hidden rounded-full border border-[#29252d]/20 bg-white/80 px-3 py-0.5 text-[11px] font-semibold tracking-[0.18em] text-[#29252d]/75 md:inline-block">
             SAVED CREATIONS
           </span>
         </div>
@@ -254,7 +252,7 @@ export default function CreationsGalleryPage() {
 
         {/* Active Working Draft Banner */}
         {activeDraft && activeDraft.photoCount > 0 ? (
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#e7c2d0] bg-gradient-to-r from-[#fff3f7] to-[#fff9fb] p-5 shadow-md shadow-[#e6c5d2]/20">
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border-[1.5px] border-[#29252d] bg-[#fff09a]/55 p-5 shadow-[3px_3px_0_rgba(41,37,45,0.16)]">
             <div className="flex items-center gap-4">
               {activeDraft.thumbnailDataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

@@ -31,6 +31,15 @@ export interface RenderablePhotoSource {
   textLayers?: readonly PlacedTextLayer[];
 }
 
+export interface GroupOverlayOptions {
+  enabled: boolean;
+  groupName?: string;
+  groupSubtitle?: string;
+  showGroupHeader?: boolean;
+  showParticipantLabels?: boolean;
+  slotLabels?: readonly (string | null)[];
+}
+
 export interface RenderCompositionOptions {
   /**
    * Resolution multiplier relative to logical print dimensions.
@@ -49,6 +58,8 @@ export interface RenderCompositionOptions {
   decodedStickerImages?: ReadonlyMap<string, CanvasImageSource>;
   /** When true, omits opaque background fill so PNG exports preserve transparency */
   transparentBackground?: boolean;
+  /** Optional Stage 13 group title/subtitle and per-slot participant label pills */
+  groupOverlay?: GroupOverlayOptions;
 }
 
 /**
@@ -231,11 +242,69 @@ export function renderCompositionToCanvas(
     // Scrapbook foreground accents (e.g. washi tape strip)
     drawScrapbookSlotForeground(ctx, slot);
 
+    // Stage 13 optional participant name pill on slot
+    const slotLabel = options?.groupOverlay?.enabled &&
+      options.groupOverlay.showParticipantLabels
+        ? options.groupOverlay.slotLabels?.[slot.index] ?? null
+        : null;
+    if (slotLabel) {
+      ctx.save();
+      const fontSize = Math.max(
+        13,
+        Math.min(22, Math.round(Math.min(slot.width, slot.height) * 0.058))
+      );
+      ctx.font = `600 ${fontSize}px Arial, Helvetica, sans-serif`;
+      const textWidth = ctx.measureText(slotLabel).width;
+      const pillW = Math.min(slot.width - 16, textWidth + 22);
+      const pillH = fontSize + 14;
+      const pillX = slot.x + 10;
+      const pillY = slot.y + slot.height - pillH - 10;
+      ctx.fillStyle = "rgba(255, 248, 250, 0.9)";
+      traceRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 139, 165, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#5c434c";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(slotLabel, pillX + pillW / 2, pillY + pillH / 2, pillW - 12);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
   // 3. Template foreground motifs & PRETTY signature
   drawForegroundDecorations(ctx, config, geometry);
+
+  // 3b. Optional Stage 13 Group header title & subtitle
+  if (
+    options?.groupOverlay?.enabled &&
+    options.groupOverlay.showGroupHeader &&
+    options.groupOverlay.groupName?.trim()
+  ) {
+    ctx.save();
+    const title = options.groupOverlay.groupName.trim();
+    const sub = options.groupOverlay.groupSubtitle?.trim() ?? "";
+    const titleY = Math.max(26, geometry.paddingTop * 0.42);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = darkBg ? "#fff5f8" : "#5c434c";
+    ctx.font = '700 28px Georgia, Cambria, "Times New Roman", serif';
+    ctx.fillText(title, geometry.canvasWidth / 2, titleY, geometry.canvasWidth - 64);
+    if (sub) {
+      ctx.fillStyle = darkBg ? "rgba(255, 240, 246, 0.78)" : "#946f7c";
+      ctx.font = "500 15px Arial, Helvetica, sans-serif";
+      ctx.fillText(
+        sub,
+        geometry.canvasWidth / 2,
+        titleY + 22,
+        geometry.canvasWidth - 80
+      );
+    }
+    ctx.restore();
+  }
 
   // 4. Overall composition stickers
   if (options?.compositionStickers && options.compositionStickers.length > 0) {

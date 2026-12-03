@@ -5,6 +5,11 @@ import {
 } from "@/lib/camera-effects-store";
 import { loadExportAssets } from "@/lib/export/export-engine";
 import {
+  getGroupSessionSnapshot,
+  getParticipantLabelForPhoto,
+  restoreGroupFromPersistence,
+} from "@/lib/group-store";
+import {
   getLayoutDefinition,
   renderCompositionToCanvas,
   type RenderablePhotoSource,
@@ -138,6 +143,7 @@ export async function generateCreationThumbnailDataUrl(): Promise<string | null>
     );
 
     const canvas = document.createElement("canvas");
+    const groupState = getGroupSessionSnapshot();
     renderCompositionToCanvas(canvas, layoutSnap.customization, slotSources, {
       scale: 0.28,
       freeformSlots:
@@ -148,6 +154,18 @@ export async function generateCreationThumbnailDataUrl(): Promise<string | null>
       compositionTextLayers: compText,
       uploadedStickerAssets: stickerSnap.uploadedAssets,
       decodedStickerImages: decodedStickers,
+      groupOverlay: groupState.enabled
+        ? {
+            enabled: true,
+            groupName: groupState.groupName,
+            groupSubtitle: groupState.groupSubtitle,
+            showGroupHeader: groupState.showGroupHeader,
+            showParticipantLabels: groupState.showParticipantLabels,
+            slotLabels: resolvedPhotos.map((p) =>
+              getParticipantLabelForPhoto(groupState, p?.id)
+            ),
+          }
+        : undefined,
     });
 
     return canvas.toDataURL("image/jpeg", 0.78);
@@ -168,6 +186,7 @@ export function computeSessionFingerprint(): string {
   const textSnap = getTextStoreSnapshot();
   const themeSnap = getThemeStoreSnapshot();
   const cameraFx = getCameraEffectsSnapshot();
+  const groupSnap = getGroupSessionSnapshot();
 
   const photoIds = photoSnap.slots.map((p) => (p ? p.id : null));
   const stickerData: Record<string, PlacedSticker[]> = {};
@@ -194,6 +213,7 @@ export function computeSessionFingerprint(): string {
     textData,
     themeId: themeSnap.activeThemeId,
     cameraFx,
+    groupSnap,
   });
 }
 
@@ -216,6 +236,7 @@ export function serializeCurrentSession(options: {
   const textSnap = getTextStoreSnapshot();
   const themeSnap = getThemeStoreSnapshot();
   const cameraFx = getCameraEffectsSnapshot();
+  const groupSnap = getGroupSessionSnapshot();
 
   const assets: StoredAssetRecord[] = [];
   const photos: StoredPhotoMetadata[] = [];
@@ -314,6 +335,11 @@ export function serializeCurrentSession(options: {
     uploadedStickers,
     textScopes,
     cameraEffects: { ...cameraFx },
+    groupState: {
+      ...groupSnap,
+      participants: groupSnap.participants.map((p) => ({ ...p })),
+      photoAssignments: { ...groupSnap.photoAssignments },
+    },
   };
 
   return { record, assets };
@@ -387,11 +413,12 @@ export function hydrateCreationIntoStores(
   // 5. Restore typography & text scopes
   restoreAllTextFromPersistence(record.textScopes);
 
-  // 6. Restore theme & camera recommendations
+  // 6. Restore theme, camera recommendations & group state (backward-compatible)
   restoreThemeFromPersistence(record.themeId);
   setCameraFilterPreset(record.cameraEffects.filterPreset);
   setCameraEffect(
     record.cameraEffects.effectId,
     record.cameraEffects.intensity
   );
+  restoreGroupFromPersistence(record.groupState ?? null);
 }

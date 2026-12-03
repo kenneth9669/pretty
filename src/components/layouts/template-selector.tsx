@@ -15,18 +15,21 @@ export function TemplateSelector({
   return (
     <section
       aria-label="Template collection"
-      className="rounded-3xl border border-[#f2d6e0] bg-white/85 p-5 shadow-xl shadow-[#e6c5d2]/25 backdrop-blur-sm"
+      className="pretty-studio-card rounded-3xl p-5"
     >
       <div className="mb-3.5 flex items-center justify-between">
         <div>
-          <h2 className="font-serif text-xl text-[#654c55]">
+          <h2 className="font-serif text-xl font-bold text-[#29252d]">
             Templates ({LAYOUT_TEMPLATES.length})
           </h2>
-          <p className="text-xs text-[#9c7b87]">
+          <p className="text-xs text-[#29252d]/70">
             One-click curated PRETTY presets &amp; collages
           </p>
         </div>
-        <span className="text-xs text-[#d58ba5]" aria-hidden="true">
+        <span
+          className="rounded-full border border-[#29252d]/20 bg-[#fff09a] px-2 py-0.5 text-xs font-bold text-[#29252d]"
+          aria-hidden="true"
+        >
           ✦
         </span>
       </div>
@@ -42,8 +45,8 @@ export function TemplateSelector({
               onClick={() => onSelectTemplate(template.id)}
               className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition ${
                 selected
-                  ? "border-[#d994ad] bg-[#fef1f6] ring-2 ring-[#f3cddc]"
-                  : "border-[#f0d6e0] bg-[#fffafb] hover:border-[#e2b5c7] hover:bg-[#fdf2f6]"
+                  ? "border-[#29252d] bg-[#fff09a]/45 shadow-[2px_2px_0_#29252d]"
+                  : "border-[#29252d]/15 bg-white hover:-translate-y-0.5 hover:border-[#29252d]/45 hover:bg-[#fff2e8]/60"
               }`}
             >
               <div className="flex items-center justify-between gap-2">

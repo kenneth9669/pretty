@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { CaptureMode, SessionPhase } from "@/types/photo-booth";
+import {
+  COUNTDOWN_OPTIONS,
+  PHOTO_COUNT_OPTIONS,
+  type CaptureMode,
+  type CaptureSettings,
+  type CountdownSeconds,
+  type PhotoCount,
+  type SessionPhase,
+} from "@/types/photo-booth";
 
 export interface CaptureControlsProps {
   mode: CaptureMode;
@@ -11,6 +19,8 @@ export interface CaptureControlsProps {
   totalCount: number;
   retakeSlotIndex: number | null;
   captureError: string | null;
+  settings?: CaptureSettings;
+  onUpdateSettings?: (patch: Partial<CaptureSettings>) => void;
   onStartSession: () => void;
   onPauseSession: () => void;
   onResumeSession: () => void;
@@ -28,6 +38,8 @@ export function CaptureControls({
   totalCount,
   retakeSlotIndex,
   captureError,
+  settings,
+  onUpdateSettings,
   onStartSession,
   onPauseSession,
   onResumeSession,
@@ -54,12 +66,82 @@ export function CaptureControls({
       {/* IDLE STATE */}
       {phase === "idle" && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-[#8c6c77]">
-            <span className="font-semibold text-[#654c55]">
-              {mode === "automatic" ? "Automatic" : "Manual"}
-            </span>{" "}
-            · {totalCount} {totalCount === 1 ? "photo" : "photos"}
-          </div>
+          {settings && onUpdateSettings ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div
+                role="group"
+                aria-label="Quick capture mode"
+                className="inline-flex rounded-full border border-[#edd0dc] bg-[#fff8fa] p-0.5"
+              >
+                {(["automatic", "manual"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={settings.mode === m}
+                    onClick={() => onUpdateSettings({ mode: m })}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                      settings.mode === m
+                        ? "bg-[#d58ba5] text-white"
+                        : "text-[#7d5e69] hover:text-[#5c434c]"
+                    }`}
+                  >
+                    {m === "automatic" ? "Auto" : "Manual"}
+                  </button>
+                ))}
+              </div>
+
+              <label className="inline-flex items-center gap-1 rounded-full border border-[#edd0dc] bg-[#fff8fa] px-2.5 py-1 text-[11px] font-medium text-[#654c55]">
+                <span>Shots:</span>
+                <select
+                  aria-label="Quick photo count"
+                  value={settings.photoCount}
+                  onChange={(e) =>
+                    onUpdateSettings({
+                      photoCount: Number(e.target.value) as PhotoCount,
+                    })
+                  }
+                  className="bg-transparent font-semibold focus:outline-none"
+                >
+                  {PHOTO_COUNT_OPTIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {settings.mode === "automatic" ? (
+                <label className="inline-flex items-center gap-1 rounded-full border border-[#edd0dc] bg-[#fff8fa] px-2.5 py-1 text-[11px] font-medium text-[#654c55]">
+                  <span>Timer:</span>
+                  <select
+                    aria-label="Quick countdown seconds"
+                    value={settings.countdownSeconds}
+                    onChange={(e) =>
+                      onUpdateSettings({
+                        countdownSeconds: Number(
+                          e.target.value
+                        ) as CountdownSeconds,
+                      })
+                    }
+                    className="bg-transparent font-semibold focus:outline-none"
+                  >
+                    {COUNTDOWN_OPTIONS.map((sec) => (
+                      <option key={sec} value={sec}>
+                        {sec}s
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+            </div>
+          ) : (
+            <div className="text-xs text-[#8c6c77]">
+              <span className="font-semibold text-[#654c55]">
+                {mode === "automatic" ? "Automatic" : "Manual"}
+              </span>{" "}
+              · {totalCount} {totalCount === 1 ? "photo" : "photos"}
+            </div>
+          )}
 
           {mode === "automatic" ? (
             <button

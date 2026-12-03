@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { StudioBrandMark } from "@/components/ui/studio-doodles";
+import { GroupBoothPanel } from "@/components/group/group-booth-panel";
 import { LayoutCanvasPreview } from "@/components/editor/layout-canvas-preview";
 import { LayoutCustomizer } from "@/components/editor/layout-customizer";
 import { PhotoEditControls } from "@/components/editor/photo-edit-controls";
@@ -15,6 +17,7 @@ import { RandomizerPanel } from "@/components/randomizer/randomizer-panel";
 import { StickerStudioPanel } from "@/components/stickers/sticker-studio-panel";
 import { TextStudioPanel } from "@/components/text/text-studio-panel";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
+import { useGroupStore } from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import {
   applyLayoutTemplate,
@@ -98,6 +101,7 @@ import type { PlacedSticker, StickerTargetScope } from "@/types/stickers";
 import type { PlacedTextLayer, TextTargetScope } from "@/types/text";
 
 type EditorPanelTab =
+  | "group"
   | "randomizer"
   | "themes"
   | "templates"
@@ -144,6 +148,7 @@ export default function LayoutEditorPage() {
     draftStatus,
     errorMessage: draftErrorMessage,
   } = useDraftStore();
+  const groupState = useGroupStore();
 
   const [activeTab, setActiveTab] = useState<EditorPanelTab>("templates");
   const [selectedEditPhotoId, setSelectedEditPhotoId] = useState<string | null>(
@@ -445,6 +450,7 @@ export default function LayoutEditorPage() {
     stickerScopes,
     textScopes,
     activeThemeId,
+    groupState,
   ]);
 
   useEffect(() => {
@@ -468,25 +474,22 @@ export default function LayoutEditorPage() {
     textTargetPhoto !== null;
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#fff8f8] text-[#654c55]">
+    <main className="pretty-paper-bg relative min-h-screen overflow-x-hidden text-[#29252d]">
       {/* Soft pastel decorative background blurs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f9dce7] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f6b8cc] opacity-30 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f5dce8] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#c8b5f5] opacity-30 blur-3xl"
       />
 
       {/* Top Navigation */}
       <header className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8 md:px-12">
         <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="font-serif text-2xl tracking-wide text-[#654c55] transition hover:opacity-80"
-          >
-            PRETTY <span className="text-[#d98ba9]">♡</span>
+          <Link href="/" className="transition hover:opacity-85">
+            <StudioBrandMark />
           </Link>
           <span
             aria-hidden="true"
@@ -814,14 +817,71 @@ export default function LayoutEditorPage() {
             </div>
 
             {/* Right Column: Segmented Studio Controls */}
-            <div className="space-y-4 lg:col-span-5">
+            <div className="space-y-4 pb-20 lg:col-span-5 lg:pb-0">
+              {/* Quick Studio Action Bar (Always reachable without scrolling back to header) */}
+              <div
+                aria-label="Quick studio actions"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#f0d4df] bg-white/90 px-3 py-2 shadow-sm shadow-[#e6c5d2]/15"
+              >
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => surpriseMe(availablePhotos)}
+                    title="Generate a cohesive random composition"
+                    className="rounded-full bg-[#fff2f6] px-3 py-1.5 text-xs font-semibold text-[#8c4b64] transition hover:bg-[#fce3ed]"
+                  >
+                    ✨ Surprise Me
+                  </button>
+                  {randomizerHistory.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => undoLastRandomization()}
+                      title="Undo last randomization"
+                      className="rounded-full border border-[#edd0dc] bg-white px-2.5 py-1.5 text-xs font-medium text-[#755762] transition hover:bg-[#fcecf2]"
+                    >
+                      ↶ Undo Mix
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={draftStatus === "saving"}
+                    onClick={() => {
+                      void saveCreationManually(activeCreationName, {
+                        saveAsCopy: false,
+                      });
+                    }}
+                    title="Save creation locally in browser storage"
+                    className="rounded-full border border-[#d994ad] bg-white px-3 py-1.5 text-xs font-semibold text-[#8c4b64] transition hover:bg-[#fff2f6] disabled:opacity-50"
+                  >
+                    {draftStatus === "saving"
+                      ? "Saving…"
+                      : activeCreationId
+                        ? "Save"
+                        : "Save"}
+                  </button>
+                  <Link
+                    href="/export"
+                    onClick={() => {
+                      void flushAutoDraftNow();
+                    }}
+                    className="rounded-full bg-[#d994ad] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#c77d99]"
+                  >
+                    Export →
+                  </Link>
+                </div>
+              </div>
+
               {/* Studio Control Tabs */}
               <nav
                 aria-label="Studio editor sections"
-                className="flex flex-wrap gap-1 rounded-3xl border border-[#f0d4df] bg-white/85 p-1.5 shadow-md shadow-[#e6c5d2]/20 backdrop-blur-sm"
+                className="flex flex-wrap gap-1.5 rounded-3xl border-[1.5px] border-[#29252d]/20 bg-white/95 p-2 shadow-[0_4px_0_rgba(41,37,45,0.08)] backdrop-blur-sm"
               >
                 {(
                   [
+                    { id: "group", label: groupState.enabled ? "Group •" : "Group" },
                     { id: "randomizer", label: "Randomize" },
                     { id: "themes", label: "Themes" },
                     { id: "templates", label: "Templates" },
@@ -844,10 +904,10 @@ export default function LayoutEditorPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleSelectStudioTab(tab.id)}
-                      className={`min-h-9 flex-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
+                      className={`min-h-9 flex-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? "bg-[#d994ad] text-white shadow-2xs"
-                          : "text-[#7d5e69] hover:bg-[#fbeaf0]"
+                          ? "border border-[#29252d] bg-[#f6b8cc] text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
+                          : "text-[#29252d]/75 hover:bg-[#fff09a]/45"
                       }`}
                     >
                       {tab.label}
@@ -855,6 +915,18 @@ export default function LayoutEditorPage() {
                   );
                 })}
               </nav>
+
+              {activeTab === "group" && (
+                <GroupBoothPanel
+                  groupState={groupState}
+                  availablePhotos={availablePhotos}
+                  context="editor"
+                  onSelectPhotoForEdit={(photoId) => {
+                    setSelectedEditPhotoId(photoId);
+                    handleSelectStudioTab("edit-photo");
+                  }}
+                />
+              )}
 
               {activeTab === "randomizer" && (
                 <RandomizerPanel
@@ -1076,6 +1148,43 @@ export default function LayoutEditorPage() {
           </div>
         )}
       </div>
+
+      {/* Mobile Sticky Bottom Action Bar (prevents scrolling back to top on small screens) */}
+      {availablePhotos.length > 0 ? (
+        <div
+          aria-label="Mobile quick actions"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-[#eed5df] bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:hidden"
+        >
+          <button
+            type="button"
+            disabled={draftStatus === "saving"}
+            onClick={() => {
+              void saveCreationManually(activeCreationName, {
+                saveAsCopy: false,
+              });
+            }}
+            className="min-h-10 flex-1 rounded-full border border-[#d994ad] bg-[#fff5f8] px-3 py-2 text-xs font-semibold text-[#8c4b64]"
+          >
+            {draftStatus === "saving" ? "Saving…" : "Save"}
+          </button>
+          <button
+            type="button"
+            onClick={() => surpriseMe(availablePhotos)}
+            className="min-h-10 rounded-full border border-[#edd0dc] bg-white px-3.5 py-2 text-xs font-semibold text-[#755762]"
+          >
+            ✨ Surprise
+          </button>
+          <Link
+            href="/export"
+            onClick={() => {
+              void flushAutoDraftNow();
+            }}
+            className="inline-flex min-h-10 flex-1 items-center justify-center rounded-full bg-[#d994ad] px-3 py-2 text-xs font-semibold text-white"
+          >
+            Export →
+          </Link>
+        </div>
+      ) : null}
     </main>
   );
 }

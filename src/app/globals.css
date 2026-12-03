@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fff8f8;
-  --foreground: #654c55;
+  --pretty-cream: #fff2e8;
+  --pretty-pink: #f6b8cc;
+  --pretty-sky: #b9d8ff;
+  --pretty-mint: #c9e8c5;
+  --pretty-butter: #fff09a;
+  --pretty-lavender: #c8b5f5;
+  --pretty-ink: #29252d;
+
+  --background: var(--pretty-cream);
+  --foreground: var(--pretty-ink);
   color-scheme: light;
 }
 
@@ -14,7 +22,64 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--pretty-cream);
+  color: var(--pretty-ink);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Subtle scrapbook studio paper grid */
+.pretty-paper-bg {
+  background-color: var(--pretty-cream);
+  background-image: radial-gradient(
+    rgba(41, 37, 45, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Tactile scrapbook studio card */
+.pretty-studio-card {
+  border: 1.5px solid rgba(41, 37, 45, 0.22);
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 0 rgba(41, 37, 45, 0.1), 0 12px 28px rgba(41, 37, 45, 0.06);
+}
+
+/* Tactile primary pill button */
+.pretty-btn-primary {
+  border: 1.5px solid var(--pretty-ink);
+  background-color: var(--pretty-pink);
+  color: var(--pretty-ink);
+  box-shadow: 2px 2px 0 var(--pretty-ink);
+}
+
+.pretty-btn-primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--pretty-ink);
+}
+
+.pretty-btn-primary:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--pretty-ink);
+}
+
+/* Consistent accessible keyboard focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid var(--pretty-ink);
+  outline-offset: 2px;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

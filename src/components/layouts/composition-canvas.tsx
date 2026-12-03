@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStickerImageCache } from "@/hooks/use-sticker-image-cache";
 import {
+  getParticipantLabelForPhoto,
+  useGroupStore,
+} from "@/lib/group-store";
+import {
   computeCompositionGeometry,
   getLayoutDefinition,
   renderCompositionToCanvas,
@@ -50,6 +54,7 @@ export function CompositionCanvas({
   const { records: editRecords } = usePhotoEditStore();
   const { scopes: stickerScopes, uploadedAssets } = useStickerStore();
   const { scopes: textScopes } = useTextStore();
+  const groupState = useGroupStore();
 
   const compositionStickers =
     stickerScopes.composition?.present ?? EMPTY_STICKERS;
@@ -175,6 +180,18 @@ export function CompositionCanvas({
         compositionTextLayers,
         uploadedStickerAssets: uploadedAssets,
         decodedStickerImages: stickerImageCacheRef.current,
+        groupOverlay: groupState.enabled
+          ? {
+              enabled: true,
+              groupName: groupState.groupName,
+              groupSubtitle: groupState.groupSubtitle,
+              showGroupHeader: groupState.showGroupHeader,
+              showParticipantLabels: groupState.showParticipantLabels,
+              slotLabels: resolvedSlotPhotos.map((p) =>
+                getParticipantLabelForPhoto(groupState, p?.id)
+              ),
+            }
+          : undefined,
       });
     });
 
@@ -196,6 +213,7 @@ export function CompositionCanvas({
     uploadedAssets,
     decodeRevision,
     stickerImageCacheRef,
+    groupState,
   ]);
 
   // Release image cache references on final unmount

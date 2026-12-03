@@ -32,6 +32,7 @@ export {
 
 export {
   renderCompositionToCanvas,
+  type GroupOverlayOptions,
   type RenderCompositionOptions,
   type RenderablePhotoSource,
 } from "@/lib/layout-engine/renderer";

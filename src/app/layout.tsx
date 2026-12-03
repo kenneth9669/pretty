@@ -50,7 +50,8 @@ const anton = Anton({
 
 export const metadata: Metadata = {
   title: "PRETTY",
-  description: "A standalone, aesthetic pink photo booth web application.",
+  description:
+    "PRETTY — Playful, creative photo booth and scrapbook studio with live filters, effects, stickers, typography, and high-resolution export.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

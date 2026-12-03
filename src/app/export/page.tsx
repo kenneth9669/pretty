@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
+import { StudioBrandMark } from "@/components/ui/studio-doodles";
 import { ExportPreview } from "@/components/export/export-preview";
 import { ExportSettingsPanel } from "@/components/export/export-settings-panel";
 import {
@@ -11,6 +12,10 @@ import {
   loadExportAssets,
   triggerBrowserBlobDownload,
 } from "@/lib/export/export-engine";
+import {
+  getParticipantLabelForPhoto,
+  useGroupStore,
+} from "@/lib/group-store";
 import { getLayoutDefinition } from "@/lib/layout-engine";
 import {
   resolveFreeformSlotPhotos,
@@ -34,6 +39,7 @@ export default function ExportPage() {
   const { records: editRecords } = usePhotoEditStore();
   const { scopes: stickerScopes, uploadedAssets } = useStickerStore();
   const { scopes: textScopes } = useTextStore();
+  const groupState = useGroupStore();
 
   const [exportSettings, setExportSettings] = useState<ExportSettings>(
     DEFAULT_EXPORT_SETTINGS
@@ -144,6 +150,18 @@ export default function ExportPage() {
         uploadedAssets,
         decodedPhotos,
         decodedStickers,
+        groupOverlay: groupState.enabled
+          ? {
+              enabled: true,
+              groupName: groupState.groupName,
+              groupSubtitle: groupState.groupSubtitle,
+              showGroupHeader: groupState.showGroupHeader,
+              showParticipantLabels: groupState.showParticipantLabels,
+              slotLabels: resolvedSlotPhotos.map((p) =>
+                getParticipantLabelForPhoto(groupState, p?.id)
+              ),
+            }
+          : undefined,
       });
 
       const targetName = generateExportFilename(
@@ -172,26 +190,24 @@ export default function ExportPage() {
     stickerScopes,
     textScopes,
     uploadedAssets,
+    groupState,
   ]);
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#fff8f8] text-[#654c55]">
+    <main className="pretty-paper-bg relative min-h-screen overflow-x-hidden text-[#29252d]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f9dce7] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#c9e8c5] opacity-35 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f5dce8] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f6b8cc] opacity-30 blur-3xl"
       />
 
       <header className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8 md:px-12">
         <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="font-serif text-2xl tracking-wide text-[#654c55] transition hover:opacity-80"
-          >
-            PRETTY <span className="text-[#d98ba9]">♡</span>
+          <Link href="/" className="transition hover:opacity-85">
+            <StudioBrandMark />
           </Link>
           <span
             aria-hidden="true"
@@ -208,6 +224,12 @@ export default function ExportPage() {
           >
             <span aria-hidden="true">←</span>
             <span>Back to Studio</span>
+          </Link>
+          <Link
+            href="/creations"
+            className="inline-flex min-h-9 items-center rounded-full border border-[#edd0dc] bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#7d5e69] transition hover:bg-[#fcecf2]"
+          >
+            Creations
           </Link>
           <Link
             href="/camera"

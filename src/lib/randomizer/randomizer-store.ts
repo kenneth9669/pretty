@@ -5,6 +5,10 @@ import {
   setCameraFilterPreset,
 } from "@/lib/camera-effects-store";
 import {
+  getGroupSessionSnapshot,
+  selectBestGroupLayoutForParticipants,
+} from "@/lib/group-store";
+import {
   getLayoutSessionSnapshot,
   restoreLayoutSessionState,
   selectLayout,
@@ -322,12 +326,18 @@ export function randomizeEverything(
       restoreTextLayersInScope({ kind: "composition" }, beforeSnap.compositionTextLayers);
     }
 
-    // Ensure layout respects photoCount when layout was unlocked and not freeform
+    // Ensure layout respects photoCount & group participant count when layout was unlocked
+    const groupSnap = getGroupSessionSnapshot();
     if (!locks.layout && availablePhotos.length > 0 && !chosenTheme.freeformSlots?.length) {
       const compat = pickCompatibleLayout(availablePhotos.length, rng);
       const currentSnap = getLayoutSessionSnapshot();
-      const targetSlots =
-        currentSnap.customization.layoutId === "six-collage" && availablePhotos.length < 6
+      const targetSlots = groupSnap.enabled
+        ? selectBestGroupLayoutForParticipants(
+            groupSnap.participants.length,
+            availablePhotos.length
+          )
+        : currentSnap.customization.layoutId === "six-collage" &&
+            availablePhotos.length < 6
           ? compat.layoutId
           : currentSnap.customization.layoutId;
       if (targetSlots !== currentSnap.customization.layoutId) {

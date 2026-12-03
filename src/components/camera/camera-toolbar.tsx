@@ -13,6 +13,8 @@ export interface CameraToolbarProps {
   facingMode: FacingModePreference;
   isMirrored: boolean;
   disabled?: boolean;
+  activeLookLabel?: string;
+  onOpenEffects?: () => void;
   onSelectDevice: (deviceId: string) => void;
   onSwitchFacingMode: () => void;
   onToggleMirror: () => void;
@@ -25,6 +27,8 @@ export function CameraToolbar({
   facingMode,
   isMirrored,
   disabled = false,
+  activeLookLabel,
+  onOpenEffects,
   onSelectDevice,
   onSwitchFacingMode,
   onToggleMirror,
@@ -70,11 +74,27 @@ export function CameraToolbar({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {onOpenEffects ? (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onOpenEffects}
+            title="Open live camera filters and effects"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#edd0dc] bg-[#fff8fa] px-3 py-1.5 text-xs font-medium text-[#755460] transition hover:border-[#dfb2c4] hover:bg-[#fcecf2] disabled:opacity-50"
+          >
+            <span aria-hidden="true">✨</span>
+            <span className="max-w-[9rem] truncate">
+              {activeLookLabel || "Filters & FX"}
+            </span>
+          </button>
+        ) : null}
+
         <button
           type="button"
           onClick={onSwitchFacingMode}
           disabled={isBusy || status === "denied" || status === "unavailable"}
+          title="Switch between front and rear camera"
           aria-label={`Switch camera (currently ${
             facingMode === "user" ? "front" : "rear"
           })`}
@@ -101,6 +121,7 @@ export function CameraToolbar({
           type="button"
           onClick={onToggleMirror}
           disabled={status !== "ready" || disabled}
+          title="Flip live camera horizontally"
           aria-pressed={isMirrored}
           aria-label="Toggle mirror preview"
           className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${

@@ -49,14 +49,14 @@ export function CreationCard({
   };
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f2d6e0] bg-white/90 shadow-lg shadow-[#e6c5d2]/20 transition hover:border-[#dfb6c7]">
+    <article className="flex flex-col justify-between overflow-hidden rounded-3xl border-[1.5px] border-[#29252d]/25 bg-white shadow-[3px_3px_0_rgba(41,37,45,0.12)] transition hover:-translate-y-0.5 hover:border-[#29252d]/60">
       {/* Preview Thumbnail */}
       <button
         type="button"
         disabled={busy}
         onClick={() => onOpen(item.id)}
         aria-label={`Open ${item.name} in editor`}
-        className="group relative flex h-52 w-full items-center justify-center overflow-hidden bg-[#fdf3f6]"
+        className="group relative flex h-52 w-full items-center justify-center overflow-hidden border-b border-[#29252d]/10 bg-[#fff2e8]/65"
       >
         {item.thumbnailDataUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

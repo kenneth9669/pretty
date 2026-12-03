@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StudioBrandMark } from "@/components/ui/studio-doodles";
 import { CameraEffectsPanel } from "@/components/camera/camera-effects-panel";
 import { CameraToolbar } from "@/components/camera/camera-toolbar";
 import { CameraViewport } from "@/components/camera/camera-viewport";
@@ -10,11 +11,17 @@ import { CaptureControls } from "@/components/capture/capture-controls";
 import { CaptureSettingsPanel } from "@/components/capture/capture-settings-panel";
 import { CompletedCollection } from "@/components/capture/completed-collection";
 import { PhotoThumbnails } from "@/components/capture/photo-thumbnails";
+import { GroupBoothPanel } from "@/components/group/group-booth-panel";
 import { LayoutSelector } from "@/components/layouts/layout-selector";
 import { TemplateSelector } from "@/components/layouts/template-selector";
 import { ThemeBrowser } from "@/components/themes/theme-browser";
 import { useCamera } from "@/hooks/use-camera";
 import { useCapture } from "@/hooks/use-capture";
+import {
+  getActiveTurnParticipant,
+  startGroupSession,
+  useGroupStore,
+} from "@/lib/group-store";
 import {
   resetCameraEffects,
   setCameraEffect,
@@ -52,12 +59,31 @@ import {
 import type { LayoutId, TemplateId } from "@/types/layout";
 import type { CapturedPhoto, PhotoCount } from "@/types/photo-booth";
 
-type BoothSetupTab = "themes" | "layout" | "templates" | "effects" | "settings";
+type BoothSetupTab =
+  | "group"
+  | "themes"
+  | "layout"
+  | "templates"
+  | "effects"
+  | "settings";
 
 export default function CameraPage() {
   const beforeSwitchRef = useRef<() => void>(() => {});
-  const [setupTab, setSetupTab] = useState<BoothSetupTab>("layout");
+  const [setupTab, setSetupTab] = useState<BoothSetupTab>(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("group") === "1") {
+        return "group";
+      }
+      const tabParam = params.get("tab");
+      if (tabParam === "templates" || tabParam === "themes") {
+        return tabParam;
+      }
+    }
+    return "layout";
+  });
   const cameraEffects = useCameraEffects();
+  const groupState = useGroupStore();
   const { activeThemeId, revertSnapshot: themeRevertSnapshot } =
     useThemeStore();
   const { history: randomizerHistory, lastDirection: randomizerLastDirection } =
@@ -101,6 +127,10 @@ export default function CameraPage() {
         getLayoutSessionSnapshot().customization.layoutId
       );
       syncCaptureCountWithLayout(nextDef.slotCount as PhotoCount);
+    }
+    if (params.get("group") === "1") {
+      appliedQuickParamRef.current = true;
+      startGroupSession();
     }
   }, []);
 
@@ -164,24 +194,21 @@ export default function CameraPage() {
       capture.phase === "paused");
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#fff8f8] text-[#654c55]">
+    <main className="pretty-paper-bg relative min-h-screen overflow-x-hidden text-[#29252d]">
       {/* Soft pastel decorative background blurs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f9dce7] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#f6b8cc] opacity-30 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#f5dce8] opacity-60 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#b9d8ff] opacity-35 blur-3xl"
       />
 
       {/* Top navigation */}
       <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 md:px-12">
-        <Link
-          href="/"
-          className="font-serif text-2xl tracking-wide text-[#654c55] transition hover:opacity-80"
-        >
-          PRETTY <span className="text-[#d98ba9]">♡</span>
+        <Link href="/" className="transition hover:opacity-85">
+          <StudioBrandMark />
         </Link>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -197,6 +224,14 @@ export default function CameraPage() {
               className="rounded-full bg-[#d994ad] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition hover:bg-[#c77d99]"
             >
               Layout Studio ({capture.capturedCount}) →
+            </Link>
+          )}
+          {!isAutoCapturing && (
+            <Link
+              href="/creations"
+              className="rounded-full border border-[#edd0dc] bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#7d5e69] shadow-2xs transition hover:bg-[#fcecf2]"
+            >
+              Creations
             </Link>
           )}
           <Link
@@ -220,6 +255,16 @@ export default function CameraPage() {
               facingMode={camera.facingMode}
               isMirrored={camera.isMirrored}
               disabled={capture.phase === "capturing"}
+              activeLookLabel={
+                cameraEffects.effectId !== "none"
+                  ? `${cameraEffects.filterPreset} + ${cameraEffects.effectId}`
+                  : cameraEffects.filterPreset !== "natural"
+                    ? `Filter: ${cameraEffects.filterPreset}`
+                    : "Filters & FX"
+              }
+              onOpenEffects={
+                !isAutoCapturing ? () => setSetupTab("effects") : undefined
+              }
               onSelectDevice={(id) => {
                 void camera.selectDevice(id);
               }}
@@ -236,13 +281,25 @@ export default function CameraPage() {
               isMirrored={camera.isMirrored}
               errorMessage={camera.errorMessage}
               phase={capture.phase}
+              captureMode={capture.settings.mode}
               remainingSeconds={capture.remainingSeconds}
               capturedCount={capture.capturedCount}
               totalCount={capture.settings.photoCount}
+              retakeSlotIndex={capture.retakeSlotIndex}
               isFlashing={capture.isFlashing}
               filterPreset={cameraEffects.filterPreset}
               effectId={cameraEffects.effectId}
               effectIntensity={cameraEffects.intensity}
+              onSelectFilterPreset={setCameraFilterPreset}
+              onSelectEffect={(id) => setCameraEffect(id)}
+              onChangeEffectIntensity={setCameraEffectIntensity}
+              onOpenAllFiltersAndFx={() => setSetupTab("effects")}
+              onStartSession={capture.startSession}
+              onCaptureManualPhoto={() => {
+                void capture.captureManualPhoto();
+              }}
+              onPauseSession={capture.pauseSession}
+              onResumeSession={capture.resumeSession}
               onRetryCamera={() => {
                 void camera.startCamera();
               }}
@@ -257,6 +314,13 @@ export default function CameraPage() {
               totalCount={capture.settings.photoCount}
               retakeSlotIndex={capture.retakeSlotIndex}
               captureError={capture.captureError}
+              settings={capture.settings}
+              onUpdateSettings={(patch) => {
+                if (patch.mode) capture.setCaptureMode(patch.mode);
+                if (patch.photoCount) capture.setPhotoCount(patch.photoCount);
+                if (patch.countdownSeconds)
+                  capture.setCountdownSeconds(patch.countdownSeconds);
+              }}
               onStartSession={capture.startSession}
               onPauseSession={capture.pauseSession}
               onResumeSession={capture.resumeSession}
@@ -267,6 +331,38 @@ export default function CameraPage() {
                 void capture.captureManualPhoto();
               }}
             />
+
+            {groupState.enabled ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#f2d6e0] bg-white/85 px-4 py-2 text-xs text-[#654c55] shadow-xs">
+                <span className="font-semibold">
+                  Group Booth
+                  {groupState.groupName.trim()
+                    ? ` · ${groupState.groupName.trim()}`
+                    : ""}
+                </span>
+                {groupState.captureMode === "individual-turns" ? (
+                  (() => {
+                    const turnOwner = getActiveTurnParticipant();
+                    return turnOwner ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0f6] px-2.5 py-0.5 font-semibold text-[#8c4b64]">
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: turnOwner.color }}
+                          className="h-2.5 w-2.5 rounded-full"
+                        />
+                        Turn: {turnOwner.name}
+                      </span>
+                    ) : null;
+                  })()
+                ) : (
+                  <span className="text-[11px] text-[#8d6e79]">
+                    {groupState.captureMode === "group-sequence"
+                      ? "Group Sequence"
+                      : "Free Group Capture"}
+                  </span>
+                )}
+              </div>
+            ) : null}
           </div>
 
           {/* 2. Live Layout Preview & Shot Strip (Right sticky column on desktop, Second on mobile) */}
@@ -304,10 +400,14 @@ export default function CameraPage() {
             <div className="space-y-4 lg:col-span-7">
               <nav
                 aria-label="Pre-capture setup tabs"
-                className="grid grid-cols-5 gap-1 rounded-full border border-[#f0d4df] bg-white/85 p-1.5 shadow-md shadow-[#e6c5d2]/20 backdrop-blur-sm"
+                className="grid grid-cols-3 gap-1 rounded-3xl border-[1.5px] border-[#29252d]/20 bg-white/95 p-1.5 shadow-[0_4px_0_rgba(41,37,45,0.08)] backdrop-blur-sm sm:grid-cols-6 sm:rounded-full"
               >
                 {(
                   [
+                    {
+                      id: "group",
+                      label: groupState.enabled ? "Group •" : "Group",
+                    },
                     { id: "themes", label: "Themes" },
                     {
                       id: "layout",
@@ -335,10 +435,10 @@ export default function CameraPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSetupTab(tab.id)}
-                      className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? "bg-[#d994ad] text-white shadow-2xs"
-                          : "text-[#7d5e69] hover:bg-[#fbeaf0]"
+                          ? "border border-[#29252d] bg-[#f6b8cc] text-[#29252d] shadow-[1.5px_1.5px_0_#29252d]"
+                          : "text-[#29252d]/75 hover:bg-[#fff09a]/45"
                       }`}
                     >
                       {tab.label}
@@ -346,6 +446,14 @@ export default function CameraPage() {
                   );
                 })}
               </nav>
+
+              {setupTab === "group" && (
+                <GroupBoothPanel
+                  groupState={groupState}
+                  availablePhotos={availablePhotos}
+                  context="camera"
+                />
+              )}
 
               {setupTab === "themes" && (
                 <div className="space-y-4">
