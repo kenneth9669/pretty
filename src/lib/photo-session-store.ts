@@ -220,21 +220,6 @@ export function clearPhotoSlots(): void {
   emitChange();
 }
 
-export function restorePhotoSessionFromPersistence(
-  settings: CaptureSettings,
-  slots: (CapturedPhoto | null)[]
-): void {
-  for (const slot of state.slots) {
-    revokePhotoUrl(slot);
-  }
-  state = {
-    settings: { ...settings },
-    slots: [...slots],
-    isPhotoCountCustomized: true,
-  };
-  emitChange();
-}
-
 export function usePhotoSessionStore(): PhotoSessionState {
   return useSyncExternalStore(
     subscribePhotoSession,

@@ -751,37 +751,6 @@ export function resetAllStickerStateForTesting(): void {
   emitChange();
 }
 
-export function restoreAllStickersFromPersistence(
-  scopesMap: Record<string, PlacedSticker[]>,
-  uploadedAssets: UploadedStickerAsset[]
-): void {
-  for (const asset of state.uploadedAssets) {
-    if (asset.objectUrl && typeof URL !== "undefined") {
-      try {
-        URL.revokeObjectURL(asset.objectUrl);
-      } catch {
-        // ignore
-      }
-    }
-  }
-  const nextScopes: Record<string, StickerHistoryEntry> = {};
-  for (const [key, list] of Object.entries(scopesMap)) {
-    nextScopes[key] = {
-      past: [],
-      present: list.map((s) => sanitizePlacedSticker({ ...s })),
-      future: [],
-      interactionBase: null,
-    };
-  }
-  state = {
-    scopes: nextScopes,
-    selectedByScope: {},
-    uploadedAssets: uploadedAssets.map((a) => ({ ...a })),
-    recentStickerIds: [],
-  };
-  emitChange();
-}
-
 export function useStickerStore(): StickerStoreState {
   return useSyncExternalStore(
     subscribeStickerStore,

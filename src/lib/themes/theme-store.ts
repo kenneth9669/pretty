@@ -314,12 +314,3 @@ export function resetThemeStoreForTesting(): void {
   };
   emitChange();
 }
-
-export function restoreThemeFromPersistence(themeId: string | null): void {
-  state = {
-    activeThemeId: themeId,
-    lastAppliedAt: null,
-    revertSnapshot: null,
-  };
-  emitChange();
-}

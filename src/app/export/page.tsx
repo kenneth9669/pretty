@@ -214,12 +214,6 @@ export default function ExportPage() {
             <span>Back to Studio</span>
           </Link>
           <Link
-            href="/creations"
-            className="inline-flex min-h-9 items-center rounded-full border border-[#edd0dc] bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#7d5e69] transition hover:bg-[#fcecf2]"
-          >
-            Creations
-          </Link>
-          <Link
             href="/camera"
             className="inline-flex min-h-9 items-center rounded-full border border-[#edd0dc] bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#7d5e69] transition hover:bg-[#fcecf2]"
           >

@@ -746,25 +746,6 @@ export function resetAllTextStateForTesting(): void {
   emitChange();
 }
 
-export function restoreAllTextFromPersistence(
-  scopesMap: Record<string, PlacedTextLayer[]>
-): void {
-  const nextScopes: Record<string, TextHistoryEntry> = {};
-  for (const [key, list] of Object.entries(scopesMap)) {
-    nextScopes[key] = {
-      past: [],
-      present: list.map((l) => sanitizePlacedTextLayer(cloneTextLayer(l))),
-      future: [],
-      interactionBase: null,
-    };
-  }
-  state = {
-    scopes: nextScopes,
-    selectedByScope: {},
-  };
-  emitChange();
-}
-
 export function useTextStore(): TextStoreState {
   return useSyncExternalStore(
     subscribeTextStore,

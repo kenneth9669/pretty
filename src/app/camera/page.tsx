@@ -66,7 +66,7 @@ export default function CameraPage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get("tab");
-      if (tabParam === "templates" || tabParam === "themes") {
+      if (tabParam === "themes") {
         return tabParam;
       }
     }
@@ -219,14 +219,6 @@ export default function CameraPage() {
               className="rounded-full bg-[#d994ad] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition hover:bg-[#c77d99]"
             >
               Layout Studio ({capture.capturedCount}) →
-            </Link>
-          )}
-          {!isAutoCapturing && (
-            <Link
-              href="/creations"
-              className="rounded-full border border-[#edd0dc] bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#7d5e69] shadow-2xs transition hover:bg-[#fcecf2]"
-            >
-              Creations
             </Link>
           )}
           <Link

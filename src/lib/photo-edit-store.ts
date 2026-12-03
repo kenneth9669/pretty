@@ -521,22 +521,6 @@ export function clearAllPhotoEdits(): void {
   emitChange();
 }
 
-export function restoreAllPhotoEditsFromPersistence(
-  editsMap: Record<string, PhotoEditState>
-): void {
-  const nextRecords: Record<string, PhotoEditRecord> = {};
-  for (const [photoId, edit] of Object.entries(editsMap)) {
-    nextRecords[photoId] = {
-      past: [],
-      present: clonePhotoEditState(edit),
-      future: [],
-      interactionBase: null,
-    };
-  }
-  state = { records: nextRecords };
-  emitChange();
-}
-
 export function usePhotoEditStore(): PhotoEditStoreState {
   return useSyncExternalStore(
     subscribePhotoEditStore,

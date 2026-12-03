@@ -470,12 +470,6 @@ export default function LayoutEditorPage() {
             <span aria-hidden="true">←</span>
             <span>Back to Booth</span>
           </Link>
-          <Link
-            href="/creations"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#e8c6d4] bg-white/85 px-4 py-1.5 text-xs font-medium text-[#755460] shadow-2xs transition hover:bg-[#fcecf2]"
-          >
-            <span>Creations</span>
-          </Link>
           {availablePhotos.length > 0 && (
             <>
               <button
